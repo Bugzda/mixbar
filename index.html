@@ -1,132 +1,44 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b0c0f">
-  <meta name="description" content="MIXBAR findet aus deinen vorhandenen Zutaten passende Cocktails und zeigt 102 offizielle IBA-Rezepte sowie beliebte Hausbar-Drinks.">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>MIXBAR — Deine Bar. Deine Karte.</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0c0f'/%3E%3Cpath d='M12 14h40L32 36 12 14Zm20 22v14m-10 0h20' fill='none' stroke='%23d98a4d' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./styles.css?v=719a4732">
+  <meta name="theme-color" content="#101217">
+  <meta name="description" content="MIXBAR und Angelkompass – zwei Apps, ein schneller Einstieg.">
+  <title>App-Auswahl</title>
+  <link rel="stylesheet" href="./styles.css">
 </head>
-<body data-mobile-view="drinks">
-  <a class="skip-link" href="#catalogTitle">Zum Cocktail-Katalog</a>
+<body>
+  <main class="launcher" aria-label="App-Auswahl">
+    <a class="app-card mixbar" href="./mixbar/" aria-label="MIXBAR öffnen">
+      <span class="app-icon" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none">
+          <path d="M10 13h44L32 37 10 13Z" stroke="currentColor" stroke-width="2.7"/>
+          <path d="M32 37v14M21 54h22" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/>
+          <path d="M17 21h30" stroke="currentColor" stroke-width="2" opacity=".55"/>
+        </svg>
+      </span>
+      <span class="app-copy">
+        <strong>MIXBAR</strong>
+        <span>Cocktails aus deinen Zutaten.</span>
+      </span>
+      <span class="open-label">Öffnen <span aria-hidden="true">→</span></span>
+    </a>
 
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="#top" aria-label="MIXBAR Startseite">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" fill="none"><path d="M4 5h24L16 18 4 5Z" stroke="currentColor" stroke-width="1.8"/><path d="M16 18v8M10 28h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 9h16" stroke="currentColor" opacity=".55"/></svg>
-        </span>
-        <span class="brand-copy"><span class="brand-name">MIXBAR</span><span class="brand-tagline">Cocktails aus deiner Bar</span></span>
-      </a>
-
-      <label class="global-search" for="cocktailSearch">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-        <span class="sr-only">Cocktails, Zutaten oder Kategorien suchen</span>
-        <input id="cocktailSearch" type="search" autocomplete="off" placeholder="Cocktail, Zutat oder Stil suchen …">
-      </label>
-
-      <div class="volume-control">
-        <label for="volumeSelect">Zielvolumen</label>
-        <div class="select-wrap"><select id="volumeSelect" aria-label="Zielvolumen für Rezeptmengen"></select></div>
-      </div>
-    </div>
-  </header>
-
-  <div class="app-shell" id="top">
-    <aside class="bar-panel" aria-labelledby="barTitle">
-      <div class="panel-heading">
-        <div><span class="eyebrow">Dein Bestand</span><h2 id="barTitle">Meine Bar</h2></div>
-        <button class="icon-button" type="button" data-action="clear-all" data-focus-key="clear-all" aria-label="Alle ausgewählten Zutaten entfernen"><span aria-hidden="true">↺</span></button>
-      </div>
-
-      <div class="bar-summary" id="barSummary" aria-live="polite"></div>
-
-      <section class="selected-section" aria-labelledby="selectedTitle">
-        <div class="section-label"><span id="selectedTitle">Ausgewählt</span><button class="text-button" type="button" data-action="clear-all">Alle entfernen</button></div>
-        <div class="selected-chips" id="selectedChips"></div>
-      </section>
-
-      <div class="bar-tools">
-        <button class="secondary-button" type="button" data-action="select-basics" data-focus-key="bar-basics">★ Bar-Basics</button>
-        <button class="secondary-button" type="button" data-action="clear-all" data-focus-key="bar-reset">Zurücksetzen</button>
-      </div>
-
-      <label class="ingredient-search" for="ingredientSearch">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-        <span class="sr-only">Zutaten suchen</span>
-        <input id="ingredientSearch" type="search" autocomplete="off" placeholder="Zutat suchen …">
-      </label>
-
-      <div class="ingredient-groups" id="ingredientGroups"></div>
-      <button class="primary-button mobile-results-button" id="mobileResultsButton" type="button" data-action="set-mobile-view" data-view="drinks">Cocktail-Katalog anzeigen</button>
-    </aside>
-
-    <main class="main-content">
-      <section class="hero" aria-labelledby="heroTitle">
-        <div class="hero-copy">
-          <span class="eyebrow">102 offizielle IBA-Rezepte · plus Hausbar-Favoriten</span>
-          <h1 id="heroTitle">Deine Bar.<br><em>Deine Karte.</em></h1>
-          <p>Wähle, was bei dir im Regal steht. MIXBAR zeigt sofort, was du mixen kannst, was fast möglich ist und wie jedes Rezept sauber dosiert wird.</p>
-        </div>
-        <div class="hero-stats" aria-label="Cocktail-Statistik">
-          <div class="hero-stat ready"><strong id="readyCountHero">0</strong><span>Jetzt mixbar</span></div>
-          <div class="hero-stat near"><strong id="nearCountHero">0</strong><span>Fast möglich</span></div>
-          <div class="hero-stat"><strong id="selectedCountHero">0</strong><span>Deine Zutaten</span></div>
-          <div class="hero-stat"><strong id="catalogCountHero">131</strong><span>Rezepte</span></div>
-        </div>
-      </section>
-
-      <section class="catalog" aria-labelledby="catalogTitle">
-        <div class="catalog-heading">
-          <div><span class="eyebrow">Entdecken</span><h2 id="catalogTitle">Cocktail-Katalog</h2><p id="resultContext">Nach Verfügbarkeit sortiert</p></div>
-          <strong class="result-count" id="resultCount" aria-live="polite">131 Cocktails</strong>
-        </div>
-
-        <div class="catalog-controls" aria-label="Katalogfilter">
-          <div class="segment-control" aria-label="Verfügbarkeit">
-            <button class="segment-button" type="button" data-action="set-mode" data-mode="all" aria-pressed="true">Alle <span class="number">131</span></button>
-            <button class="segment-button" type="button" data-action="set-mode" data-mode="ready" aria-pressed="false">Mixbar <span class="number">0</span></button>
-            <button class="segment-button" type="button" data-action="set-mode" data-mode="near" aria-pressed="false">Fast <span class="number">0</span></button>
-            <button class="segment-button" type="button" data-action="set-mode" data-mode="favorites" aria-pressed="false">Favoriten <span class="number">0</span></button>
-          </div>
-
-          <div class="collection-filters" aria-label="Sammlung">
-            <button class="chip-button" type="button" data-action="set-collection" data-collection="all" aria-pressed="true">Gesamter Katalog</button>
-            <button class="chip-button" type="button" data-action="set-collection" data-collection="IBA" aria-pressed="false">Offizielle IBA-Liste</button>
-            <button class="chip-button" type="button" data-action="set-collection" data-collection="Hausbar" aria-pressed="false">Hausbar-Auswahl</button>
-          </div>
-
-          <label class="select-wrap compact-select" for="typeFilter"><span class="sr-only">Cocktail-Stil filtern</span><select id="typeFilter"></select></label>
-        </div>
-
-        <div class="recipe-grid" id="recipeGrid"></div>
-        <div class="load-more-wrap" id="loadMoreWrap"><button class="secondary-button load-more" id="loadMoreButton" type="button" data-action="load-more" data-focus-key="load-more">Weitere anzeigen</button></div>
-
-        <p class="catalog-note">IBA-Datenstand: 10. Juli 2026. Das aktuelle Webverzeichnis enthält 102 Rezepte; die IBA bewirbt die parallele Buchausgabe als „101 Cocktails“. Jedes offizielle Rezept ist direkt mit seiner <a href="https://iba-world.com/cocktails/all-cocktails/" target="_blank" rel="noopener noreferrer">IBA-Quelle</a> verlinkt.</p>
-      </section>
-    </main>
-  </div>
-
-  <nav class="mobile-nav" aria-label="Mobile Hauptnavigation">
-    <button class="mobile-nav-button" type="button" data-action="set-mobile-view" data-view="drinks" aria-current="page">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h16L12 14 4 5Z" stroke="currentColor" stroke-width="1.6"/><path d="M12 14v5M8 21h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-      Drinks
-    </button>
-    <button class="mobile-nav-button" type="button" data-action="set-mobile-view" data-view="bar" aria-current="false">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 6h14M7 6l1 14h8l1-14M9 10h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-      Meine Bar
-    </button>
-  </nav>
-
-  <dialog class="recipe-dialog" id="recipeDialog" aria-labelledby="dialogTitle">
-    <div id="dialogContent"></div>
-  </dialog>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="./app.js"></script>
+    <a class="app-card angelkompass" href="./angelkompass/" aria-label="Angelkompass öffnen">
+      <span class="app-icon" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="21" stroke="currentColor" stroke-width="2.5"/>
+          <path d="m38 20-3.8 11.1L23 36l6.8-4.3L38 20Z" fill="currentColor"/>
+          <path d="M32 7v6M32 51v6M7 32h6M51 32h6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="app-copy">
+        <strong>ANGELKOMPASS</strong>
+        <span>Dein Plan für Spot und Köder.</span>
+      </span>
+      <span class="open-label">Öffnen <span aria-hidden="true">→</span></span>
+    </a>
+  </main>
 </body>
 </html>
