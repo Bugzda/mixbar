@@ -23,6 +23,11 @@ auf `/mixbar/` und öffnet damit weiterhin diese App. Dieses Repository
 veröffentlicht ausschließlich den MIXBAR-Projektpfad über GitHub Pages
 (`main`, Repository-Root).
 
+Bei einer neuen Veröffentlichung die Versionskennungen am App-Script und
+Stylesheet in `mixbar/index.html` sowie an den Modulimporten in `mixbar/app.js`
+aktualisieren. So werden zusammengehörige Dateien auch bei bestehendem
+Browser-Cache gemeinsam neu geladen.
+
 ## Prüfen und Daten erzeugen
 
 Node.js 22 oder neuer. Es werden keine npm-Pakete benötigt.

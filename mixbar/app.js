@@ -1,6 +1,6 @@
-import { COCKTAILS, INGREDIENTS, INGREDIENT_CATEGORIES } from './data.js';
-import { SERVINGS, fluidVolume, getRecipeStatus, ingredientAvailable, quantityOptions, scaledAmount } from './recipe-logic.js';
-import { restoreIds } from './preferences.js';
+import { COCKTAILS, INGREDIENTS, INGREDIENT_CATEGORIES } from './data.js?v=20260908-review';
+import { SERVINGS, fluidVolume, getRecipeStatus, ingredientAvailable, quantityOptions, scaledAmount } from './recipe-logic.js?v=20260908-review';
+import { restoreIds } from './preferences.js?v=20260908-review';
 
 const STORAGE_KEYS = {
   selected: 'cocktail-ingredients',
