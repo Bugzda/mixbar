@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>MIXBAR — Deine Bar. Deine Karte.</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0c0f'/%3E%3Cpath d='M12 14h40L32 36 12 14Zm20 22v14m-10 0h20' fill='none' stroke='%23d98a4d' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./styles.css?v=719a4732">
+  <link rel="stylesheet" href="./styles.css?v=20260908">
 </head>
 <body data-mobile-view="drinks">
   <a class="skip-link" href="#catalogTitle">Zum Cocktail-Katalog</a>
@@ -30,8 +30,8 @@
       </label>
 
       <div class="volume-control">
-        <label for="volumeSelect">Zielvolumen</label>
-        <div class="select-wrap"><select id="volumeSelect" aria-label="Zielvolumen für Rezeptmengen"></select></div>
+        <label for="servingsSelect">Portionen</label>
+        <div class="select-wrap"><select id="servingsSelect" aria-label="Portionen für neue Rezepte"></select></div>
       </div>
     </div>
   </header>
@@ -62,7 +62,7 @@
       </label>
 
       <div class="ingredient-groups" id="ingredientGroups"></div>
-      <button class="primary-button mobile-results-button" id="mobileResultsButton" type="button" data-action="set-mobile-view" data-view="drinks">Cocktail-Katalog anzeigen</button>
+      <button class="primary-button mobile-results-button" id="mobileResultsButton" type="button" data-action="show-results">Cocktail-Katalog anzeigen</button>
     </aside>
 
     <main class="main-content">
@@ -82,7 +82,7 @@
 
       <section class="catalog" aria-labelledby="catalogTitle">
         <div class="catalog-heading">
-          <div><span class="eyebrow">Entdecken</span><h2 id="catalogTitle">Cocktail-Katalog</h2><p id="resultContext">Nach Verfügbarkeit sortiert</p></div>
+          <div><span class="eyebrow">Entdecken</span><h2 id="catalogTitle" tabindex="-1">Cocktail-Katalog</h2><p id="resultContext">Nach Verfügbarkeit sortiert</p></div>
           <strong class="result-count" id="resultCount" aria-live="polite">131 Cocktails</strong>
         </div>
 
@@ -106,7 +106,7 @@
         <div class="recipe-grid" id="recipeGrid"></div>
         <div class="load-more-wrap" id="loadMoreWrap"><button class="secondary-button load-more" id="loadMoreButton" type="button" data-action="load-more" data-focus-key="load-more">Weitere anzeigen</button></div>
 
-        <p class="catalog-note">IBA-Datenstand: 10. Juli 2026. Das aktuelle Webverzeichnis enthält 102 Rezepte; die IBA bewirbt die parallele Buchausgabe als „101 Cocktails“. Jedes offizielle Rezept ist direkt mit seiner <a href="https://iba-world.com/cocktails/all-cocktails/" target="_blank" rel="noopener noreferrer">IBA-Quelle</a> verlinkt.</p>
+        <p class="catalog-note">Katalogbasis: IBA-Webverzeichnis vom 10. Juli 2026 mit 102 Rezepten. Einzelne Rezepte wurden am 8. September 2026 korrigiert. Jedes IBA-Rezept ist mit seiner <a href="https://iba-world.com/cocktails/all-cocktails/" target="_blank" rel="noopener noreferrer">Originalquelle</a> verlinkt. Die Hausbar enthält eigene Varianten.</p>
       </section>
     </main>
   </div>

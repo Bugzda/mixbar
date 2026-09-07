@@ -1,11 +1,113 @@
-# Bugzda.github.io
+# MIXBAR
 
-App-Launcher für MIXBAR und Angelkompass.
+Statischer Cocktail-Katalog mit lokaler Zutatenbar, Verfügbarkeitsfiltern,
+Favoriten und skalierbaren Rezepten. Der Katalog enthält 102 IBA-Rezepte und
+29 Hausbar-Varianten. Zutaten und Favoriten bleiben im Browser.
 
-- `/` – App-Auswahl
-- `/mixbar/` – MIXBAR
-- `/angelkompass/` – Angelkompass (eigenes GitHub-Pages-Projekt)
+## Lokal starten
 
-Pages-Deployment bei der Reaktivierung am 22.07.2026 angestoßen.
+Im Repository-Verzeichnis mit Python 3:
 
-Pages-Quelle: main / Root.
+```sh
+python3 -m http.server 4173 --bind 127.0.0.1
+```
+
+[Lokale App öffnen](http://127.0.0.1:4173/). `/` leitet nach `/mixbar/` weiter.
+Bei GitHub Pages unter dem Projektpfad `/mixbar/` liegt die App entsprechend
+unter `/mixbar/mixbar/`. ES-Module benötigen einen HTTP-Server; die HTML-Datei
+nicht direkt per `file://` öffnen.
+
+Die zentrale [App-Auswahl auf bugzda.github.io](https://bugzda.github.io/) bleibt
+im separaten Repository `Bugzda/Bugzda.github.io`. Ihr MIXBAR-Eintrag verweist
+auf `/mixbar/` und öffnet damit weiterhin diese App. Dieses Repository
+veröffentlicht ausschließlich den MIXBAR-Projektpfad über GitHub Pages
+(`main`, Repository-Root).
+
+## Prüfen und Daten erzeugen
+
+Node.js 22 oder neuer. Es werden keine npm-Pakete benötigt.
+
+```sh
+npm run build   # validiert den Katalog und erzeugt mixbar/data.js
+npm run check   # prüft Aktualität, Syntax und alle Regressionstests
+```
+
+`data/catalog.json` ist die bearbeitbare Datenquelle. `mixbar/data.js` ist das
+deterministisch erzeugte Browser-Modul und wird mit eingecheckt. Zum Ausliefern
+sind nur `index.html` und der Ordner `mixbar/` erforderlich.
+
+## Rezepte pflegen
+
+1. Das Rezept anhand der unter `source` verlinkten IBA-Seite prüfen oder als
+   eigene Variante der Sammlung `Hausbar` zuordnen.
+2. Zutaten und Zubereitung gemeinsam in `data/catalog.json` aktualisieren.
+   Quellenhinweise zu Varianten nicht als zusätzliche Zubereitungsschritte
+   übernehmen. Kohlensäurehaltige Zutaten beim Shaken ausdrücklich ausnehmen.
+3. `sourceCheckedAt` nur nach Prüfung der betreffenden Originalseite setzen.
+   Die Katalogbasis stammt vom 10. Juli 2026; die Korrekturen vom 8. September
+   sind keine neue Prüfung des gesamten IBA-Verzeichnisses.
+4. Bei einer Fehlerkorrektur einen fachlichen Regressionstest ergänzen,
+   `npm run build` und `npm run check` ausführen. JSON, generiertes Modul und
+   Tests gemeinsam versionieren.
+
+Der frühere Web-Importer war nicht im Repository enthalten. Die bisherige
+Datensammlung wurde in die neue kanonische JSON-Datei überführt. Der Generator
+reproduziert sie vollständig ohne Netzabruf; neue Quellen werden bewusst
+redaktionell übernommen, damit unklare Einheiten und Varianten nicht erneut
+automatisch zusammenfallen.
+
+## Mengen und Verfügbarkeit
+
+- `amount: { value, unit, max? }` beschreibt skalierbare Mengen. `max` ist die
+  obere Grenze eines Bereichs, etwa 2–3 Ingwerscheiben. Einheiten stehen in
+  `mixbar/recipe-logic.js`. `amountText` wird nur für unbestimmte Angaben wie
+  „auffüllen“ verwendet und gilt je Glas. Beide Felder schließen sich aus.
+- `component`: `main` ist die Grundmischung, `top` das Aufgießen, `float` die
+  aufgelegte Schicht, `rinse` das Ausspülen, `side` eine separat servierte Zutat.
+  Numerische Mengen aller Komponenten skalieren mit den Portionen.
+- 1, 2, 4 oder 6 Portionen sind für jedes Rezept möglich. Die Auswahl oben ist
+  die Vorgabe für neu geöffnete Rezepte; die Auswahl im Dialog gilt dort.
+- Flüssigmengen in cl werden nur angeboten, wenn alle Zutaten im Getränk
+  eindeutig und ohne optionale Mengen in ml angegeben sind. Die Summe enthält
+  gemessene Toppings und Floats, aber weder Eis/Schmelzwasser noch Ausspülen und
+  Beilagen. Es handelt sich nicht um das fertige Glasvolumen.
+- `alternatives: [id, …]` erlaubt Ersatz ausschließlich bei der jeweiligen
+  Rezeptzutat. Alle Varianten einer solchen Anforderung zählen gemeinsam als
+  eine Pflichtzutat. `optional: true` beeinflusst die Verfügbarkeit nicht.
+- `satisfies: [id, …]` am Bestandsartikel erlaubt eine ausdrücklich hinterlegte
+  Spezialisierung in eine Richtung: Islay Scotch erfüllt allgemeinen Scotch;
+  allgemeiner Scotch erfüllt keinen Islay oder Blended Scotch. Die Beziehung
+  ist direkt, nicht transitiv. Zwei im Rezept benötigte Varianten bleiben zwei
+  Anforderungen. Rezeptspezifische Details erscheinen zusätzlich im Dialog.
+
+Vorhandene Zutaten- und Favoritenlisten bleiben erhalten. Unbekannte oder
+beschädigte Einträge werden ignoriert; bekannte alte Kaffee-/Sahnelikör-IDs
+werden migriert. Blue Curaçao wird als eigene Zutat erhalten. Frühere
+Zusammenfassungen lassen sich nicht zuverlässig rückwärts aufteilen: Bereits
+als Triple Sec gespeicherter Blue Curaçao und unter Prosecco gespeicherter
+Champagner müssen bei Bedarf einmal in der Bar berichtigt werden. Neue
+Varianten werden nicht automatisch als vorhanden angenommen. Die alte
+Zielvolumen-Einstellung wird nicht als Portionszahl interpretiert.
+
+## Browser-Abnahme
+
+Die automatisierten Tests prüfen Mengen, Zutatenlogik, Daten, Speicherung und
+App-Ereignisse mit einem kleinen DOM-Adapter. Die native Dialogbedienung und
+das Layout zusätzlich im Browser prüfen:
+
+1. Mojito öffnen, zwei Portionen wählen: Rum 9 cl, Limette 4 cl, Minze 12
+   Zweige, Zucker 4 TL. Keine cl-Zielmenge anbieten. Negroni auf 24 cl:
+   jeweils 8 cl Gin, Campari und Wermut.
+2. Mojito im Dialog favorisieren und schließen: Fokus kehrt zu „Rezept ansehen“
+   zurück. Im Favoritenfilter den letzten Favoriten im Dialog entfernen und
+   schließen: Fokus liegt auf der Katalogüberschrift.
+3. Bei 390 px Favoriten, Suche, Sammlung und Stil einschränken, „Meine Bar“
+   öffnen und Basics laden. „… mixbare Drinks anzeigen“ muss alle und nur die
+   mixbaren Drinks öffnen und widersprechende Filter zurücksetzen.
+4. Bei 320 px Penicillin öffnen: beide Scotch-Varianten, Mengen und Details
+   müssen lesbar sein. Seite und Dialog dürfen horizontal nicht überlaufen.
+5. Auswahl und Favoriten neu laden, Tastaturbedienung, Browserkonsole und
+   mehrseitigen Katalog prüfen. Ein zweiter Browser bzw. echtes Mobilgerät
+   bleibt sinnvoll; die bisherigen Abnahmen liefen lokal in Chromium.
+
+Die Umsetzung der acht Review-Befunde ist in [docs/review-resolution.md](docs/review-resolution.md) dokumentiert.

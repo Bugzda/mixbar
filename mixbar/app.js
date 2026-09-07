@@ -1,17 +1,12 @@
 import { COCKTAILS, INGREDIENTS, INGREDIENT_CATEGORIES } from './data.js';
+import { SERVINGS, fluidVolume, getRecipeStatus, ingredientAvailable, quantityOptions, scaledAmount } from './recipe-logic.js';
+import { restoreIds } from './preferences.js';
 
 const STORAGE_KEYS = {
   selected: 'cocktail-ingredients',
   favorites: 'mixbar-favorites',
-  volume: 'mixbar-volume',
+  servings: 'mixbar-servings',
   mode: 'mixbar-mode',
-};
-
-const LEGACY_INGREDIENT_IDS = {
-  kahlua: 'coffee-liqueur',
-  baileys: 'cream-liqueur',
-  'peach-schnapps': 'peach-brandy',
-  'blue-curacao': 'triple-sec',
 };
 
 const BAR_BASICS = [
@@ -31,7 +26,6 @@ const ingredientById = new Map(INGREDIENTS.map(ingredient => [ingredient.id, ing
 const validIngredientIds = new Set(ingredientById.keys());
 const validRecipeIds = new Set(byId.keys());
 const collator = new Intl.Collator('de', { sensitivity: 'base' });
-const numberFormat = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
 const mobileQuery = window.matchMedia('(max-width: 899px)');
 
 const normalize = value => String(value ?? '')
@@ -49,15 +43,6 @@ const escapeHtml = value => String(value ?? '')
   .replace(/"/g, '&quot;')
   .replace(/'/g, '&#39;');
 
-function readArray(key) {
-  try {
-    const value = JSON.parse(localStorage.getItem(key) ?? '[]');
-    return Array.isArray(value) ? value : [];
-  } catch {
-    return [];
-  }
-}
-
 function readValue(key, fallback) {
   try {
     return localStorage.getItem(key) ?? fallback;
@@ -74,15 +59,12 @@ function writeValue(key, value) {
   }
 }
 
-const selectedIngredients = new Set(
-  readArray(STORAGE_KEYS.selected)
-    .map(id => LEGACY_INGREDIENT_IDS[id] ?? id)
-    .filter(id => validIngredientIds.has(id))
-);
-
-const favorites = new Set(readArray(STORAGE_KEYS.favorites).filter(id => validRecipeIds.has(id)));
+// Access localStorage only inside guarded reads: its getter can itself throw.
+const savedStorage = { getItem: key => readValue(key, null) };
+const selectedIngredients = restoreIds(savedStorage, STORAGE_KEYS.selected, validIngredientIds, true);
+const favorites = restoreIds(savedStorage, STORAGE_KEYS.favorites, validRecipeIds);
 const savedMode = readValue(STORAGE_KEYS.mode, 'all');
-const savedVolume = readValue(STORAGE_KEYS.volume, 'original');
+const savedServings = Number(readValue(STORAGE_KEYS.servings, '1'));
 
 const state = {
   selected: selectedIngredients,
@@ -92,18 +74,14 @@ const state = {
   mode: ['all', 'ready', 'near', 'favorites'].includes(savedMode) ? savedMode : 'all',
   collection: 'all',
   type: 'all',
-  volume: ['original', '120', '160', '200', '240'].includes(savedVolume) ? savedVolume : 'original',
+  servings: SERVINGS.includes(savedServings) ? savedServings : 1,
+  activeQuantity: 'portions:1',
   visible: mobileQuery.matches ? PAGE_SIZE_MOBILE : PAGE_SIZE_DESKTOP,
   mobileView: 'drinks',
   activeRecipeId: null,
 };
 
 if (!state.selected.size && ['ready', 'near'].includes(state.mode)) state.mode = 'all';
-
-const essentialIds = new Map(COCKTAILS.map(recipe => [
-  recipe.id,
-  [...new Set(recipe.ingredients.filter(item => !item.optional).map(item => item.id))],
-]));
 
 const searchableCocktails = COCKTAILS.map(recipe => ({
   recipe,
@@ -114,14 +92,15 @@ const searchableCocktails = COCKTAILS.map(recipe => ({
     recipe.glass,
     recipe.collection,
     recipe.ibaCategory,
-    ...recipe.ingredients.flatMap(item => [item.label, item.detail]),
+    ...recipe.ingredients.flatMap(item => [item.label, item.detail, ...(item.alternatives ?? []).map(id => ingredientById.get(id)?.name)]),
   ].join(' ')),
 }));
 
 const elements = {
   cocktailSearch: document.getElementById('cocktailSearch'),
   ingredientSearch: document.getElementById('ingredientSearch'),
-  volumeSelect: document.getElementById('volumeSelect'),
+  servingsSelect: document.getElementById('servingsSelect'),
+  catalogTitle: document.getElementById('catalogTitle'),
   barSummary: document.getElementById('barSummary'),
   selectedChips: document.getElementById('selectedChips'),
   ingredientGroups: document.getElementById('ingredientGroups'),
@@ -143,14 +122,16 @@ const elements = {
 
 let renderFrame = 0;
 let toastTimer = 0;
-let lastDialogOpener = null;
+let lastDialogFocusKey = null;
 
 function debounce(callback, wait) {
   let timer = 0;
-  return (...args) => {
+  const debounced = (...args) => {
     window.clearTimeout(timer);
     timer = window.setTimeout(() => callback(...args), wait);
   };
+  debounced.cancel = () => window.clearTimeout(timer);
+  return debounced;
 }
 
 function getFocusKey() {
@@ -161,10 +142,26 @@ function getFocusKey() {
 function restoreFocus(key) {
   if (!key) return;
   window.requestAnimationFrame(() => {
-    const target = document.querySelector(`[data-focus-key="${key}"]`);
-    if (target instanceof HTMLElement) target.focus({ preventScroll: true });
-    else if (elements.ingredientSearch instanceof HTMLElement) elements.ingredientSearch.focus({ preventScroll: true });
+    if (key.startsWith('dialog-') && !elements.recipeDialog.open) return;
+    const target = focusTarget(key);
+    if (target) target.focus({ preventScroll: true });
+    else if (!elements.recipeDialog.open) {
+      if (/^(?:selected-|ingredient-|group-|select-|clear-)/.test(key) && elements.ingredientSearch.getClientRects().length) {
+        elements.ingredientSearch.focus({ preventScroll: true });
+      } else focusCatalog();
+    }
   });
+}
+
+function focusTarget(key) {
+  return [...document.querySelectorAll('[data-focus-key]')]
+    .find(element => element.dataset.focusKey === key && element.getClientRects().length);
+}
+
+function focusCatalog() {
+  const nextRecipe = [...elements.recipeGrid.querySelectorAll('[data-action="open-recipe"]')]
+    .find(element => element.getClientRects().length);
+  (nextRecipe ?? elements.catalogTitle).focus({ preventScroll: true });
 }
 
 function scheduleRender({ bar = false, results = false, dialog = false, focusKey = null } = {}) {
@@ -194,12 +191,7 @@ function persistFavorites() {
 }
 
 function recipeStatus(recipe) {
-  const required = essentialIds.get(recipe.id) ?? [];
-  const missing = required.filter(id => !state.selected.has(id));
-  if (state.selected.size === 0) return { key: 'unknown', missing, available: 0, total: required.length };
-  if (missing.length === 0) return { key: 'ready', missing, available: required.length, total: required.length };
-  if (missing.length <= 2) return { key: 'near', missing, available: required.length - missing.length, total: required.length };
-  return { key: 'missing', missing, available: required.length - missing.length, total: required.length };
+  return getRecipeStatus(recipe, state.selected, ingredientById);
 }
 
 function globalStats() {
@@ -394,32 +386,19 @@ function updateControls(stats) {
   }
 }
 
-function formatMl(value) {
-  if (!Number.isFinite(value)) return '';
-  if (value < 10) return `${numberFormat.format(value)} ml`;
-  return `${numberFormat.format(value / 10)} cl`;
-}
-
-function scaledAmount(recipe, ingredient) {
-  if (!ingredient.ml) return ingredient.amountText ?? '';
-  if (ingredient.component !== 'main' || state.volume === 'original') return formatMl(ingredient.ml);
-  const mainVolume = recipe.ingredients
-    .filter(item => item.component === 'main' && Number.isFinite(item.ml))
-    .reduce((sum, item) => sum + item.ml, 0);
-  if (!mainVolume) return formatMl(ingredient.ml);
-  const factor = Number(state.volume) / mainVolume;
-  return formatMl(ingredient.ml * factor);
-}
-
 function renderDialog(recipeId) {
   const recipe = byId.get(recipeId);
   if (!recipe) return;
   state.activeRecipeId = recipe.id;
   const status = recipeStatus(recipe);
   const statusInfo = statusLabel(status);
-  const missingSet = new Set(status.missing);
   const favorite = state.favorites.has(recipe.id);
-  const missingItems = status.missing.map(id => ingredientById.get(id)).filter(Boolean);
+  const missingItems = status.missing;
+  const options = quantityOptions(recipe);
+  if (!options.some(option => option.value === state.activeQuantity)) state.activeQuantity = `portions:${state.servings}`;
+  const quantityNote = state.activeQuantity.startsWith('volume:')
+    ? 'Flüssigmenge vor Eis und Schmelzwasser. Ausspülen und separat servierte Zutaten zählen nicht zur Summe.'
+    : `Die Zutatenmengen gelten zusammen für ${state.activeQuantity.split(':')[1]} ${state.activeQuantity === 'portions:1' ? 'Portion' : 'Portionen'}. Zubereitung und Garnitur gelten je Glas.${fluidVolume(recipe) === null ? ' Für dieses Rezept ist keine vollständige Flüssigmenge festgelegt.' : ''}`;
 
   elements.dialogContent.innerHTML = `
     <div class="dialog-scroll">
@@ -439,28 +418,33 @@ function renderDialog(recipeId) {
 
       <section class="availability-card" aria-labelledby="availabilityTitle">
         <div class="availability-title"><strong id="availabilityTitle" class="status-label ${statusInfo.className}">${escapeHtml(statusInfo.text)}</strong><span>${status.available}/${status.total} Pflichtzutaten vorhanden</span></div>
-        ${missingItems.length ? `<div class="missing-list">${missingItems.map(item => `<span class="missing-chip">${escapeHtml(item.name)}</span>`).join('')}</div>` : ''}
+        ${missingItems.length ? `<div class="missing-list">${missingItems.map(item => `<span class="missing-chip">${escapeHtml(item.label)}</span>`).join('')}</div>` : ''}
       </section>
 
       <div class="recipe-toolbar">
         <h3>Zutaten</h3>
         <div class="dialog-volume">
-          <label for="dialogVolume">Zielvolumen</label>
-          <div class="select-wrap"><select id="dialogVolume" data-action="set-volume" data-focus-key="dialog-volume" aria-label="Zielvolumen für dieses Rezept">
-            ${volumeOptions(state.volume)}
+          <label for="dialogQuantity">Menge</label>
+          <div class="select-wrap"><select id="dialogQuantity" data-action="set-quantity" data-focus-key="dialog-quantity" aria-label="Menge für dieses Rezept" aria-describedby="quantityNote">
+            ${options.map(option => `<option value="${option.value}"${option.value === state.activeQuantity ? ' selected' : ''}>${escapeHtml(option.label)}</option>`).join('')}
           </select></div>
         </div>
       </div>
+      <p class="quantity-note" id="quantityNote">${escapeHtml(quantityNote)}</p>
 
       <section class="recipe-section ingredient-table" aria-label="Zutatenliste">
         ${recipe.ingredients.map(item => {
-          const hasIt = state.selected.has(item.id);
+          const hasIt = ingredientAvailable(item, state.selected, ingredientById);
           const notes = [];
+          if (item.detail && normalize(item.detail) !== normalize(item.label)) notes.push(item.detail);
           if (item.component === 'side') notes.push('separat servieren');
           if (item.component === 'top') notes.push('auffüllen');
+          if (item.component === 'rinse') notes.push('Glas ausspülen, Überschuss ausgießen');
+          if (item.component === 'float') notes.push('vorsichtig oben auflegen');
+          if (!item.amount) notes.push('Angabe je Glas');
           if (item.optional) notes.push('optional');
           return `<div class="ingredient-line">
-            <span class="ingredient-amount">${escapeHtml(scaledAmount(recipe, item))}</span>
+            <span class="ingredient-amount">${escapeHtml(scaledAmount(recipe, item, state.activeQuantity))}</span>
             <span class="ingredient-name">${escapeHtml(item.label)}${notes.length ? `<small>${escapeHtml(notes.join(' · '))}</small>` : ''}</span>
             <span class="ingredient-state ${hasIt ? 'have' : ''}">${hasIt ? 'vorhanden' : item.optional ? 'optional' : 'fehlt'}</span>
           </div>`;
@@ -480,19 +464,10 @@ function renderDialog(recipeId) {
     </div>`;
 }
 
-function volumeOptions(selected) {
-  return [
-    ['original', 'Originalrezept'],
-    ['120', '12 cl'],
-    ['160', '16 cl'],
-    ['200', '20 cl'],
-    ['240', '24 cl'],
-  ].map(([value, label]) => `<option value="${value}"${value === selected ? ' selected' : ''}>${label}</option>`).join('');
-}
-
 function openRecipe(recipeId, opener) {
   if (!byId.has(recipeId)) return;
-  lastDialogOpener = opener instanceof HTMLElement ? opener : null;
+  lastDialogFocusKey = opener instanceof HTMLElement ? opener.dataset.focusKey : `open-${recipeId}`;
+  state.activeQuantity = `portions:${state.servings}`;
   renderDialog(recipeId);
   if (!elements.recipeDialog.open) elements.recipeDialog.showModal();
 }
@@ -539,6 +514,21 @@ function setMobileView(view) {
   window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
+function showMobileResults() {
+  updateCocktailSearch.cancel();
+  state.mode = globalStats().ready ? 'ready' : 'all';
+  state.search = '';
+  state.collection = 'all';
+  state.type = 'all';
+  state.visible = mobileQuery.matches ? PAGE_SIZE_MOBILE : PAGE_SIZE_DESKTOP;
+  elements.cocktailSearch.value = '';
+  elements.typeFilter.value = 'all';
+  writeValue(STORAGE_KEYS.mode, state.mode);
+  scheduleRender({ results: true });
+  setMobileView('drinks');
+  window.requestAnimationFrame(() => elements.catalogTitle.focus({ preventScroll: true }));
+}
+
 function showToast(message) {
   window.clearTimeout(toastTimer);
   elements.toast.textContent = message;
@@ -578,15 +568,21 @@ document.addEventListener('click', event => {
     state.visible += mobileQuery.matches ? PAGE_SIZE_MOBILE : PAGE_SIZE_DESKTOP;
     scheduleRender({ results: true, focusKey: getFocusKey() });
   } else if (action === 'set-mobile-view') setMobileView(trigger.dataset.view);
+  else if (action === 'show-results') showMobileResults();
 });
 
 document.addEventListener('change', event => {
   const target = event.target;
   if (!(target instanceof HTMLSelectElement)) return;
-  if (target.dataset.action === 'set-volume' || target.id === 'volumeSelect') {
-    state.volume = target.value;
-    writeValue(STORAGE_KEYS.volume, state.volume);
-    elements.volumeSelect.value = state.volume;
+  if (target.id === 'servingsSelect' && SERVINGS.includes(Number(target.value))) {
+    state.servings = Number(target.value);
+    state.activeQuantity = `portions:${state.servings}`;
+    writeValue(STORAGE_KEYS.servings, String(state.servings));
+    if (elements.recipeDialog.open) scheduleRender({ dialog: true, focusKey: getFocusKey() });
+  } else if (target.dataset.action === 'set-quantity') {
+    const recipe = byId.get(state.activeRecipeId);
+    if (!recipe || !quantityOptions(recipe).some(option => option.value === target.value)) return;
+    state.activeQuantity = target.value;
     if (elements.recipeDialog.open) scheduleRender({ dialog: true, focusKey: getFocusKey() });
   } else if (target.id === 'typeFilter') {
     state.type = target.value;
@@ -611,6 +607,7 @@ elements.ingredientSearch.addEventListener('input', event => updateIngredientSea
 
 elements.cocktailSearch.addEventListener('keydown', event => {
   if (event.key === 'Escape' && elements.cocktailSearch.value) {
+    updateCocktailSearch.cancel();
     elements.cocktailSearch.value = '';
     state.search = '';
     scheduleRender({ results: true });
@@ -619,8 +616,14 @@ elements.cocktailSearch.addEventListener('keydown', event => {
 
 elements.recipeDialog.addEventListener('close', () => {
   state.activeRecipeId = null;
-  if (lastDialogOpener?.isConnected) lastDialogOpener.focus({ preventScroll: true });
-  lastDialogOpener = null;
+  const openerKey = lastDialogFocusKey;
+  lastDialogFocusKey = null;
+  window.requestAnimationFrame(() => {
+    if (elements.recipeDialog.open) return;
+    const opener = focusTarget(openerKey);
+    if (opener) opener.focus({ preventScroll: true });
+    else focusCatalog();
+  });
 });
 
 mobileQuery.addEventListener('change', () => {
@@ -630,7 +633,7 @@ mobileQuery.addEventListener('change', () => {
 
 function initialize() {
   document.body.dataset.mobileView = state.mobileView;
-  elements.volumeSelect.innerHTML = volumeOptions(state.volume);
+  elements.servingsSelect.innerHTML = SERVINGS.map(value => `<option value="${value}"${value === state.servings ? ' selected' : ''}>${value} ${value === 1 ? 'Portion' : 'Portionen'}</option>`).join('');
   const types = [...new Set(COCKTAILS.map(recipe => recipe.type))].sort(collator.compare);
   elements.typeFilter.innerHTML = `<option value="all">Alle Stile</option>${types.map(type => `<option value="${escapeHtml(type)}">${escapeHtml(type)}</option>`).join('')}`;
   elements.catalogCountHero.textContent = COCKTAILS.length;
