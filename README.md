@@ -1,7 +1,8 @@
 # MIXBAR
 
-Statischer Cocktail-Katalog mit lokaler Zutatenbar, Verfügbarkeitsfiltern,
-Favoriten und skalierbaren Rezepten. Der Katalog enthält 102 IBA-Rezepte und
+Zeigt, welche Cocktails mit den vorhandenen Flaschen gehen, welche Zutat am
+meisten Drinks dazubringt und wie sich die Mengen auf 1 bis 6 Portionen
+umrechnen. Der Katalog enthält 102 IBA-Rezepte und
 29 Hausbar-Varianten. Zutaten und Favoriten bleiben im Browser.
 
 ## Lokal starten
@@ -73,7 +74,7 @@ automatisch zusammenfallen.
   aufgelegte Schicht, `rinse` das Ausspülen, `side` eine separat servierte Zutat.
   Numerische Mengen aller Komponenten skalieren mit den Portionen.
 - 1, 2, 4 oder 6 Portionen sind für jedes Rezept möglich. Die Auswahl oben ist
-  die Vorgabe für neu geöffnete Rezepte; die Auswahl im Dialog gilt dort.
+  die Vorgabe für neu geöffnete Rezepte; die Auswahl im Rezept gilt nur dort.
 - Flüssigmengen in cl werden nur angeboten, wenn alle Zutaten im Getränk
   eindeutig und ohne optionale Mengen in ml angegeben sind. Die Summe enthält
   gemessene Toppings und Floats, aber weder Eis/Schmelzwasser noch Ausspülen und
@@ -82,8 +83,10 @@ automatisch zusammenfallen.
   und das Vielfache einer Portion. Portionen werden nie gerundet.
 - `splash` („Schuss“) ist ein kleiner Aufguss, `dash` („Spritzer“) die wenigen
   Tropfen aus einer Bitters-Flasche. Beide nicht verwechseln.
-- „Fast möglich“ bedeutet: höchstens zwei Pflichtzutaten fehlen und mindestens
-  eine ist vorhanden. `alwaysAvailable: true` (Wasser) zählt nie als Zutat.
+- `near` in der Rezeptlogik bedeutet: höchstens zwei Pflichtzutaten fehlen und
+  mindestens eine ist vorhanden. Der Reiter „1 fehlt“ ist enger: Er zeigt nur
+  Drinks, die eine einzige zusätzliche Zutat vollständig macht, gruppiert nach
+  dieser Zutat. `alwaysAvailable: true` (Wasser) zählt nie als Zutat.
 - `alternatives: [id, …]` erlaubt Ersatz ausschließlich bei der jeweiligen
   Rezeptzutat. Alle Varianten einer solchen Anforderung zählen gemeinsam als
   eine Pflichtzutat. `optional: true` beeinflusst die Verfügbarkeit nicht.
@@ -103,6 +106,22 @@ Champagner müssen bei Bedarf einmal in der Bar berichtigt werden. Neue
 Varianten werden nicht automatisch als vorhanden angenommen. Die alte
 Zielvolumen-Einstellung wird nicht als Portionszahl interpretiert.
 
+## Oberfläche und Bilder
+
+- Handys öffnen das Rezept als Vollbild-Dialog, ab 900 px Breite steht es in
+  einer festen Spalte neben der Liste. Beide zeigen dasselbe Element
+  (`#dialogContent`). Die Zurück-Geste schließt auf dem Handy Rezept und Bar.
+- `mixbar/detail-notes.js` übersetzt die englischen Originalangaben aus `detail`
+  in kurze deutsche Hinweise. Ein leerer Eintrag heißt: reine Übersetzung des
+  Zutatennamens, wird nicht angezeigt. Nicht gelistete Angaben erscheinen
+  unverändert.
+- Jeder Drink hat drei Dateien in `mixbar/drinks/`: `<id>-800.avif`,
+  `<id>-400.avif` und `<id>-400.jpg` als Rückfall. Die Bilder sind berechnet
+  (Glas, Füllmenge und Farbe aus dem Rezept), keine Fotos. Ihr Hintergrund ist
+  exakt `#b5e3f6`; wer `--table` in `styles.css` ändert, braucht neue Bilder.
+  Ein Test prüft, dass zu jedem Rezept alle drei Dateien vorhanden sind.
+- Die Schriften Boldonse und Figtree lädt die Seite von Google Fonts.
+
 ## Browser-Abnahme
 
 Die automatisierten Tests prüfen Mengen, Zutatenlogik, Daten, Speicherung und
@@ -112,12 +131,12 @@ das Layout zusätzlich im Browser prüfen:
 1. Mojito öffnen, zwei Portionen wählen: Rum 9 cl, Limette 4 cl, Minze 12
    Zweige, Zucker 4 TL. Keine cl-Zielmenge anbieten. Negroni auf 24 cl:
    jeweils 8 cl Gin, Campari und Wermut.
-2. Mojito im Dialog favorisieren und schließen: Fokus kehrt zu „Rezept ansehen“
-   zurück. Im Favoritenfilter den letzten Favoriten im Dialog entfernen und
+2. Mojito im Dialog favorisieren und schließen: Fokus kehrt zur Kachel
+   zurück. Unter „Gemerkt“ den letzten Favoriten im Dialog entfernen und
    schließen: Fokus liegt auf der Katalogüberschrift.
-3. Bei 390 px Favoriten, Suche, Sammlung und Stil einschränken, „Meine Bar“
-   öffnen und Basics laden. „… mixbare Drinks anzeigen“ muss alle und nur die
-   mixbaren Drinks öffnen und widersprechende Filter zurücksetzen.
+3. Bei 390 px „Gemerkt“, Suche, Liste und Art einschränken, „Meine Bar“
+   öffnen und die Grundausstattung laden. „29 Drinks zeigen“ muss alle und
+   nur die mixbaren Drinks öffnen und widersprechende Filter zurücksetzen.
 4. Bei 320 px Penicillin öffnen: beide Scotch-Varianten, Mengen und Details
    müssen lesbar sein. Seite und Dialog dürfen horizontal nicht überlaufen.
 5. Auswahl und Favoriten neu laden, Tastaturbedienung, Browserkonsole und

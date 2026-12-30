@@ -3,130 +3,89 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b0c0f">
-  <meta name="description" content="MIXBAR findet aus deinen vorhandenen Zutaten passende Cocktails und zeigt 102 offizielle IBA-Rezepte sowie beliebte Hausbar-Drinks.">
+  <meta name="theme-color" content="#b5e3f6">
+  <meta name="description" content="Mixbar zeigt dir, welche Cocktails mit den Flaschen in deinem Regal gehen. 102 IBA-Rezepte und 29 Hausbar-Varianten, mit umgerechneten Mengen.">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>MIXBAR — Deine Bar. Deine Karte.</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0c0f'/%3E%3Cpath d='M12 14h40L32 36 12 14Zm20 22v14m-10 0h20' fill='none' stroke='%23d98a4d' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./styles.css?v=20260908">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Mixbar</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23b5e3f6'/%3E%3Cpath d='M8 14h48c0 15-9 23-21 24v13h11v5H18v-5h11V38C17 37 8 29 8 14Z' fill='%230e2350'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Boldonse&amp;family=Figtree:wght@500;600;700;800&amp;display=swap">
+  <link rel="stylesheet" href="./styles.css?v=20261231">
 </head>
-<body data-mobile-view="drinks">
-  <a class="skip-link" href="#catalogTitle">Zum Cocktail-Katalog</a>
+<body data-view="drinks">
+  <a class="skip-link" href="#catalogTitle">Zu den Drinks</a>
 
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="#top" aria-label="MIXBAR Startseite">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" fill="none"><path d="M4 5h24L16 18 4 5Z" stroke="currentColor" stroke-width="1.8"/><path d="M16 18v8M10 28h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 9h16" stroke="currentColor" opacity=".55"/></svg>
-        </span>
-        <span class="brand-copy"><span class="brand-name">MIXBAR</span><span class="brand-tagline">Cocktails aus deiner Bar</span></span>
-      </a>
+  <div class="layout" id="top">
+    <main class="main">
+      <header class="head">
+        <div class="head-bar">
+          <a class="wordmark" href="#top">Mixbar</a>
+          <button class="link only-phone" type="button" data-action="set-view" data-view="bar" data-focus-key="open-bar">Meine Bar</button>
+        </div>
+        <h1 id="heroTitle">131 Drinks. Was hast du da?</h1>
+        <div class="hero" id="hero"></div>
+      </header>
 
-      <label class="global-search" for="cocktailSearch">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-        <span class="sr-only">Cocktails, Zutaten oder Kategorien suchen</span>
-        <input id="cocktailSearch" type="search" autocomplete="off" placeholder="Cocktail, Zutat oder Stil suchen …">
-      </label>
+      <nav class="tabs" aria-label="Auswahl">
+        <button class="tab" type="button" data-action="set-mode" data-mode="ready" aria-pressed="false">Jetzt <span class="number">0</span></button>
+        <button class="tab" type="button" data-action="set-mode" data-mode="near" aria-pressed="false">1 fehlt <span class="number">0</span></button>
+        <button class="tab" type="button" data-action="set-mode" data-mode="all" aria-pressed="true">Alle <span class="number">131</span></button>
+        <button class="tab" type="button" data-action="set-mode" data-mode="favorites" aria-pressed="false">Gemerkt <span class="number">0</span></button>
+        <button class="tab only-wide" type="button" data-action="set-view" data-view="bar" data-focus-key="open-bar" aria-pressed="false">Meine Bar <span class="number" id="barCount">0</span></button>
+      </nav>
 
-      <div class="volume-control">
-        <label for="servingsSelect">Portionen</label>
-        <div class="select-wrap"><select id="servingsSelect" aria-label="Portionen für neue Rezepte"></select></div>
-      </div>
-    </div>
-  </header>
+      <section class="view view-drinks" aria-labelledby="catalogTitle">
+        <h2 class="sr-only" id="catalogTitle" tabindex="-1">Drinks</h2>
+        <div class="search">
+          <label for="cocktailSearch">Drink oder Zutat suchen</label>
+          <input id="cocktailSearch" type="search" autocomplete="off" placeholder="Limette">
+        </div>
+        <div class="filters">
+          <label for="collectionFilter">Liste
+            <select id="collectionFilter">
+              <option value="all">Alle</option>
+              <option value="IBA">IBA</option>
+              <option value="Hausbar">Hausbar</option>
+            </select>
+          </label>
+          <label for="typeFilter">Art <select id="typeFilter"></select></label>
+          <label for="servingsSelect">Für <select id="servingsSelect"></select></label>
+        </div>
+        <p class="count sr-only" id="resultCount" aria-live="polite">131 Cocktails</p>
 
-  <div class="app-shell" id="top">
-    <aside class="bar-panel" aria-labelledby="barTitle">
-      <div class="panel-heading">
-        <div><span class="eyebrow">Dein Bestand</span><h2 id="barTitle">Meine Bar</h2></div>
-        <button class="icon-button" type="button" data-action="clear-all" data-focus-key="clear-all" aria-label="Alle ausgewählten Zutaten entfernen"><span aria-hidden="true">↺</span></button>
-      </div>
+        <div id="recipeGrid"></div>
+        <div class="more" id="loadMoreWrap"><button class="button" id="loadMoreButton" type="button" data-action="load-more" data-focus-key="load-more">Weitere zeigen</button></div>
 
-      <div class="bar-summary" id="barSummary" aria-live="polite"></div>
-
-      <section class="selected-section" aria-labelledby="selectedTitle">
-        <div class="section-label"><span id="selectedTitle">Ausgewählt</span><button class="text-button" type="button" data-action="clear-all">Alle entfernen</button></div>
-        <div class="selected-chips" id="selectedChips"></div>
+        <p class="source">102 Rezepte stehen auf der Liste der International Bartenders Association. Mengen, Zubereitung, Glas und Garnitur wurden am 30. Dezember 2026 mit den <a href="https://iba-world.com/cocktails/all-cocktails/" target="_blank" rel="noopener noreferrer">Originalseiten</a> verglichen. 29 weitere sind eigene Hausbar-Varianten. Die Bilder sind aus den Rezepten berechnet, keine Fotos.</p>
       </section>
 
-      <div class="bar-tools">
-        <button class="secondary-button" type="button" data-action="select-basics" data-focus-key="bar-basics">★ Bar-Basics</button>
-        <button class="secondary-button" type="button" data-action="clear-all" data-focus-key="bar-reset">Zurücksetzen</button>
-      </div>
-
-      <label class="ingredient-search" for="ingredientSearch">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-        <span class="sr-only">Zutaten suchen</span>
-        <input id="ingredientSearch" type="search" autocomplete="off" placeholder="Zutat suchen …">
-      </label>
-
-      <div class="ingredient-groups" id="ingredientGroups"></div>
-      <button class="primary-button mobile-results-button" id="mobileResultsButton" type="button" data-action="show-results">Cocktail-Katalog anzeigen</button>
-    </aside>
-
-    <main class="main-content">
-      <section class="hero" aria-labelledby="heroTitle">
-        <div class="hero-copy">
-          <span class="eyebrow">102 offizielle IBA-Rezepte · plus Hausbar-Favoriten</span>
-          <h1 id="heroTitle">Deine Bar.<br><em>Deine Karte.</em></h1>
-          <p>Wähle, was bei dir im Regal steht. MIXBAR zeigt sofort, was du mixen kannst, was fast möglich ist und wie jedes Rezept sauber dosiert wird.</p>
-        </div>
-        <div class="hero-stats" aria-label="Cocktail-Statistik">
-          <div class="hero-stat ready"><strong id="readyCountHero">0</strong><span>Jetzt mixbar</span></div>
-          <div class="hero-stat near"><strong id="nearCountHero">0</strong><span>Fast möglich</span></div>
-          <div class="hero-stat"><strong id="selectedCountHero">0</strong><span>Deine Zutaten</span></div>
-          <div class="hero-stat"><strong id="catalogCountHero">131</strong><span>Rezepte</span></div>
-        </div>
-      </section>
-
-      <section class="catalog" aria-labelledby="catalogTitle">
-        <div class="catalog-heading">
-          <div><span class="eyebrow">Entdecken</span><h2 id="catalogTitle" tabindex="-1">Cocktail-Katalog</h2><p id="resultContext">Nach Verfügbarkeit sortiert</p></div>
-          <strong class="result-count" id="resultCount" aria-live="polite">131 Cocktails</strong>
-        </div>
-
-        <div class="catalog-controls" aria-label="Katalogfilter">
-          <div class="segment-control" aria-label="Verfügbarkeit">
-            <button class="segment-button" type="button" data-action="set-mode" data-mode="all" aria-pressed="true">Alle <span class="number">131</span></button>
-            <button class="segment-button" type="button" data-action="set-mode" data-mode="ready" aria-pressed="false">Mixbar <span class="number">0</span></button>
-            <button class="segment-button" type="button" data-action="set-mode" data-mode="near" aria-pressed="false">Fast <span class="number">0</span></button>
-            <button class="segment-button" type="button" data-action="set-mode" data-mode="favorites" aria-pressed="false">Favoriten <span class="number">0</span></button>
+      <section class="view view-bar" aria-labelledby="barTitle">
+        <button class="link only-phone" type="button" data-action="set-view" data-view="drinks" data-focus-key="close-bar">Zurück</button>
+        <h2 id="barTitle" tabindex="-1">Meine Bar</h2>
+        <p class="bar-summary" id="barSummary" aria-live="polite"></p>
+        <div class="purchase" id="purchaseTip"></div>
+        <div class="bar-tools">
+          <div class="search">
+            <label for="ingredientSearch">Zutat suchen</label>
+            <input id="ingredientSearch" type="search" autocomplete="off" placeholder="Gin">
           </div>
-
-          <div class="collection-filters" aria-label="Sammlung">
-            <button class="chip-button" type="button" data-action="set-collection" data-collection="all" aria-pressed="true">Gesamter Katalog</button>
-            <button class="chip-button" type="button" data-action="set-collection" data-collection="IBA" aria-pressed="false">Offizielle IBA-Liste</button>
-            <button class="chip-button" type="button" data-action="set-collection" data-collection="Hausbar" aria-pressed="false">Hausbar-Auswahl</button>
-          </div>
-
-          <label class="select-wrap compact-select" for="typeFilter"><span class="sr-only">Cocktail-Stil filtern</span><select id="typeFilter"></select></label>
+          <button class="link" type="button" data-action="select-basics" data-focus-key="bar-basics">Grundausstattung dazu</button>
+          <button class="link" type="button" data-action="clear-all" data-focus-key="clear-all">Alles entfernen</button>
         </div>
-
-        <div class="recipe-grid" id="recipeGrid"></div>
-        <div class="load-more-wrap" id="loadMoreWrap"><button class="secondary-button load-more" id="loadMoreButton" type="button" data-action="load-more" data-focus-key="load-more">Weitere anzeigen</button></div>
-
-        <p class="catalog-note">Katalogbasis: IBA-Webverzeichnis vom 10. Juli 2026 mit 102 Rezepten. Alle IBA-Rezepte wurden am 30. Dezember 2026 mit den Originalseiten abgeglichen und korrigiert. Jedes IBA-Rezept ist mit seiner <a href="https://iba-world.com/cocktails/all-cocktails/" target="_blank" rel="noopener noreferrer">Originalquelle</a> verlinkt. Die Hausbar enthält eigene Varianten.</p>
+        <div class="shelves" id="ingredientGroups"></div>
+        <div class="bar-done"><button class="button" id="mobileResultsButton" type="button" data-action="show-results">Drinks zeigen</button></div>
       </section>
     </main>
+
+    <aside class="panel" id="recipePanel" aria-labelledby="dialogTitle">
+      <div id="dialogContent"></div>
+    </aside>
   </div>
 
-  <nav class="mobile-nav" aria-label="Mobile Hauptnavigation">
-    <button class="mobile-nav-button" type="button" data-action="set-mobile-view" data-view="drinks" aria-current="page">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h16L12 14 4 5Z" stroke="currentColor" stroke-width="1.6"/><path d="M12 14v5M8 21h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-      Drinks
-    </button>
-    <button class="mobile-nav-button" type="button" data-action="set-mobile-view" data-view="bar" aria-current="false">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 6h14M7 6l1 14h8l1-14M9 10h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-      Meine Bar
-    </button>
-  </nav>
-
-  <dialog class="recipe-dialog" id="recipeDialog" aria-labelledby="dialogTitle">
-    <div id="dialogContent"></div>
-  </dialog>
-
+  <dialog class="recipe-dialog" id="recipeDialog" aria-labelledby="dialogTitle"></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="./app.js?v=20261230"></script>
+  <script type="module" src="./app.js?v=20261231"></script>
 </body>
 </html>

@@ -1,0 +1,48 @@
+// The catalog keeps the wording of the original recipe in `detail`, mostly in
+// English. This table turns the details that matter when mixing into short
+// German notes. An empty note marks a plain translation of the ingredient name.
+// Unlisted details are shown as they are, so new catalog entries never vanish.
+export const DETAIL_NOTES = {
+  // Same thing in English
+  'fresh cream': '', cream: '', 'bitter campari': '', 'sweet red vermouth': '', 'sweet vermouth': '',
+  'soda water': '', 'apricot brandy': '', 'fresh lemon juice': '', 'freshly squeezed lemon juice': '',
+  'fresh squeezed lemon juice': '', 'lemon juice': '', 'fresh lime juice': '', 'frischer limettensaft': '',
+  'freshly squeezed lime juice': '', 'fresh squeezed lime juice': '', 'lime juice': '',
+  'fresh orange juice': '', 'freshly squeezed orange juice': '', 'fresh pineapple juice': '',
+  'pineapple juice': '', 'grapefruit juice': '', 'cranberry juice': '', 'tomato juice': '',
+  'sugar cane juice': '', 'dry gin': '', 'honey syrup': '', 'honey mix': '', 'monin honey syrup': '',
+  'raw honey': '', 'white rum': '', rum: '', 'aged rum': '', 'triple sec': '', 'coffee liqueur': '',
+  'worcestershire sauce': '', 'tabasco celery salt pepper': '', 'bourbon or rye whiskey': '',
+  'rye whiskey or bourbon': '', 'bourbon whiskey': '', 'cognac or brandy': '', 'sugar syrup': '',
+  'simple syrup': '', 'aromatic bitters': '', angostura: '', water: '', 'dry vermouth': '',
+  champagne: '', 'champagner prosecco': '', 'sparkling wine': '', 'dry white wine': '',
+  'green chartreuse': '', 'yellow chartreuse': '', 'raspberry syrup': '', 'raspberry liqueur': '',
+  'egg white': '', 'raw whole egg white': '', 'egg yolk': '', absinthe: '', 'vodka citron': '',
+  'vanilla vodka': '', 'vodka vanilla': '', 'passion fruit syrup': '', 'passion fruit puree': '',
+  'passion fruit liqueur': '', 'creme de cacao brown': '', 'creme de cacao white': '',
+  'ron profundo havana club': '', 'ron smoky havana club': '', 'licor amaretto': '',
+  'licor frangelico': '', 'hot coffee': '', sugar: '', 'sugar cube': '', zuckerwurfel: '',
+  'demerara sugar syrup': '', 'amber jamaican rum': '', 'martinique molasses rhum': '',
+  'orgeat syrup almond': '', 'orgeat syrup': '', 'grenadine syrup': '', 'mint sprigs': '',
+  'mint leaves': '', 'italian basil leaves': '', 'peach brandy': '', 'peach schnapps': '', salt: '',
+  'coconut cream': '', cloves: '', 'vanilla sugar': '', 'red tawny port wine': '',
+  'orange flower water': '', 'vanilla extract': '', 'orange wheel': '', 'lemon wheel': '',
+  'dom benedictine': '', 'elderflower cordial': '', 'agave nectar': '', 'chamomile cordial': '',
+  'jamaican dark rum': '', 'gold puerto rican rum': '',
+  // Worth knowing at the bar
+  'maraschino luxardo': 'Luxardo', 'cherry brandy luxardo': 'Luxardo', 'cherry sangue morlacco': 'Sangue Morlacco',
+  'white peach puree': 'weißer Pfirsich', curacao: 'Curaçao', 'creme de mure': 'Crème de Mûre',
+  'lime cut into small wedges': 'in kleinen Spalten', 'limette in kleine spalten geschnitten': 'in kleinen Spalten',
+  'white cane sugar': 'weißer Rohrzucker', 'superfine sugar': 'sehr fein', 'superfine sugar or granulated': 'sehr fein',
+  'powdered sugar': 'Puderzucker', 'cuban aguardiente': 'aus Kuba', 'white cuban ron': 'aus Kuba', 'cuban rum': 'aus Kuba',
+  'chilled champagne': 'gekühlt', 'brut champagne or prosecco': 'brut', 'fresh cream chilled': 'gekühlt',
+  'goslings rum': 'Goslings', 'gold jamaican rum': 'golden, aus Jamaika', 'jamaican rum': 'aus Jamaika',
+  'blended aged rum': 'Blend', 'jamaica overproof white rum': 'weiß, aus Jamaika', 'blackstrap rum': 'Blackstrap',
+  'rhum martinique agricole': 'aus Martinique', 'strong espresso': 'stark', 'fernet branca': 'Fernet-Branca',
+  'tequila 100 agave': '100 % Agave', '100 agave tequila': '100 % Agave', 'espadin mezcal': 'Espadín',
+  'creme de menthe green': 'grün', 'white creme de menthe': 'weiß', 'london dry gin': 'London Dry',
+  'smirnoff vodka': 'Smirnoff', 'red wine shiraz or malbech': 'Shiraz oder Malbec', 'pink grapefruit soda': 'Pink Grapefruit',
+  'quarter size sliced fresh ginger': 'münzgroß geschnitten', 'dunne scheibe': 'dünn', ananasstucke: 'in Stücken',
+  'sweet vermouth cinzano rosso': 'Cinzano Rosso', 'rote chili dunne scheiben': 'rot, dünn geschnitten',
+  'allspice saint elizabeth': 'St. Elizabeth', 'white smooth grappa': 'weiß und mild',
+};
