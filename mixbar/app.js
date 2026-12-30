@@ -1,6 +1,6 @@
-import { COCKTAILS, INGREDIENTS, INGREDIENT_CATEGORIES } from './data.js?v=20260908-review';
-import { SERVINGS, fluidVolume, getRecipeStatus, ingredientAvailable, quantityOptions, scaledAmount } from './recipe-logic.js?v=20260908-review';
-import { restoreIds } from './preferences.js?v=20260908-review';
+import { COCKTAILS, INGREDIENTS, INGREDIENT_CATEGORIES } from './data.js?v=20261230';
+import { SERVINGS, fluidVolume, getRecipeStatus, ingredientAvailable, quantityOptions, scaledAmount, volumeSummary } from './recipe-logic.js?v=20261230';
+import { restoreIds } from './preferences.js?v=20261230';
 
 const STORAGE_KEYS = {
   selected: 'cocktail-ingredients',
@@ -23,8 +23,10 @@ const SEARCH_WAIT = 110;
 
 const byId = new Map(COCKTAILS.map(recipe => [recipe.id, recipe]));
 const ingredientById = new Map(INGREDIENTS.map(ingredient => [ingredient.id, ingredient]));
-const validIngredientIds = new Set(ingredientById.keys());
+const BAR_INGREDIENTS = INGREDIENTS.filter(item => !item.alwaysAvailable);
+const validIngredientIds = new Set(BAR_INGREDIENTS.map(item => item.id));
 const validRecipeIds = new Set(byId.keys());
+const decimalFormat = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 });
 const collator = new Intl.Collator('de', { sensitivity: 'base' });
 const mobileQuery = window.matchMedia('(max-width: 899px)');
 
@@ -262,7 +264,7 @@ function renderBar() {
     <div class="bar-summary-item is-ready"><strong>${stats.ready}</strong><span>Mixbar</span></div>
     <div class="bar-summary-item is-near"><strong>${stats.near}</strong><span>Fast</span></div>`;
 
-  const selected = INGREDIENTS.filter(item => state.selected.has(item.id));
+  const selected = BAR_INGREDIENTS.filter(item => state.selected.has(item.id));
   elements.selectedChips.innerHTML = selected.length
     ? selected.map(item => `
       <button class="selected-chip" type="button" data-action="toggle-ingredient" data-id="${escapeHtml(item.id)}" data-focus-key="selected-${escapeHtml(item.id)}" aria-label="${escapeHtml(item.name)} entfernen">
@@ -273,7 +275,7 @@ function renderBar() {
   const search = normalize(state.ingredientSearch);
   const groupMarkup = [];
   for (const category of INGREDIENT_CATEGORIES) {
-    const allItems = INGREDIENTS.filter(item => item.category === category);
+    const allItems = BAR_INGREDIENTS.filter(item => item.category === category);
     const visibleItems = allItems.filter(item => !search || normalize(item.name).includes(search));
     if (!visibleItems.length) continue;
     const selectedCount = allItems.filter(item => state.selected.has(item.id)).length;
@@ -396,8 +398,9 @@ function renderDialog(recipeId) {
   const missingItems = status.missing;
   const options = quantityOptions(recipe);
   if (!options.some(option => option.value === state.activeQuantity)) state.activeQuantity = `portions:${state.servings}`;
-  const quantityNote = state.activeQuantity.startsWith('volume:')
-    ? 'Flüssigmenge vor Eis und Schmelzwasser. Ausspülen und separat servierte Zutaten zählen nicht zur Summe.'
+  const volume = volumeSummary(recipe, state.activeQuantity);
+  const quantityNote = volume
+    ? `Entspricht etwa dem ${decimalFormat.format(Math.round(volume.portions * 10) / 10)}-Fachen einer Portion. Auf 2,5 ml gerundet, zusammen ${decimalFormat.format(volume.total / 10)} cl vor Eis und Schmelzwasser. Ausspülen und separat servierte Zutaten zählen nicht mit.`
     : `Die Zutatenmengen gelten zusammen für ${state.activeQuantity.split(':')[1]} ${state.activeQuantity === 'portions:1' ? 'Portion' : 'Portionen'}. Zubereitung und Garnitur gelten je Glas.${fluidVolume(recipe) === null ? ' Für dieses Rezept ist keine vollständige Flüssigmenge festgelegt.' : ''}`;
 
   elements.dialogContent.innerHTML = `
@@ -438,7 +441,7 @@ function renderDialog(recipeId) {
           const notes = [];
           if (item.detail && normalize(item.detail) !== normalize(item.label)) notes.push(item.detail);
           if (item.component === 'side') notes.push('separat servieren');
-          if (item.component === 'top') notes.push('auffüllen');
+          if (item.component === 'top' && item.amount) notes.push('aufgießen');
           if (item.component === 'rinse') notes.push('Glas ausspülen, Überschuss ausgießen');
           if (item.component === 'float') notes.push('vorsichtig oben auflegen');
           if (!item.amount) notes.push('Angabe je Glas');
@@ -482,7 +485,7 @@ function toggleIngredient(id) {
 
 function visibleIngredientsForCategory(category) {
   const search = normalize(state.ingredientSearch);
-  return INGREDIENTS.filter(item => item.category === category && (!search || normalize(item.name).includes(search)));
+  return BAR_INGREDIENTS.filter(item => item.category === category && (!search || normalize(item.name).includes(search)));
 }
 
 function selectCategory(category) {

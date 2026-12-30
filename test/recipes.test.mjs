@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { COCKTAILS, INGREDIENTS } from '../mixbar/data.js';
-import { fluidVolume, quantityFactor, quantityOptions, scaledAmount, getRecipeStatus, ingredientAvailable, requirementsFor } from '../mixbar/recipe-logic.js';
+import { fluidVolume, quantityFactor, quantityOptions, scaledAmount, getRecipeStatus, ingredientAvailable, requirementsFor, volumeSummary, MEASURE_STEP } from '../mixbar/recipe-logic.js';
 
 const byId = new Map(INGREDIENTS.map(item => [item.id, item]));
 const recipe = id => COCKTAILS.find(item => item.id === id);
@@ -55,15 +55,15 @@ test('R2: fluid sum includes measured toppings; ambiguous recipes offer portions
     { amount: { value: 50, unit: 'ml' }, component: 'side' },
   ] };
   assert.equal(fluidVolume(withExtras), 90);
-  assert.equal(scaledAmount(withExtras, withExtras.ingredients[2], 'volume:240'), '2,67 cl');
+  assert.equal(scaledAmount(withExtras, withExtras.ingredients[2], 'volume:240'), '2,75 cl', 'volume targets round to a measurable step');
   assert.equal(scaledAmount(withExtras, withExtras.ingredients[3], 'portions:2'), '10 cl');
   assert.equal(ingredient('sazerac','absinthe').component, 'rinse');
 });
 
 test('R3: recipe lists require the ingredients actually used by the instructions', () => {
-  assert.equal(status('blue-lagoon',['vodka','triple-sec','lemon-juice','soda-water']).key, 'near');
-  assert.deepEqual(status('blue-lagoon',['vodka','triple-sec','lemon-juice','soda-water']).missing.map(group => group.ids), [['blue-curacao']]);
-  assert.equal(status('blue-lagoon',['vodka','blue-curacao','lemon-juice','soda-water']).key, 'ready');
+  assert.equal(status('blue-lagoon',['vodka','triple-sec','lemonade']).key, 'near');
+  assert.deepEqual(status('blue-lagoon',['vodka','triple-sec','lemonade']).missing.map(group => group.ids), [['blue-curacao']]);
+  assert.equal(status('blue-lagoon',['vodka','blue-curacao','lemonade']).key, 'ready');
   assert.equal(status('caipiroska',['vodka','lime-juice','sugar-syrup']).key, 'near');
   assert.equal(status('caipiroska',['vodka','lime-fruit','sugar']).key, 'ready');
   assert(ingredient('maracuja-caipirinha','lime-fruit'));
@@ -113,12 +113,79 @@ test('all recipe quantities remain finite and every missing requirement affects 
         assert(result.length && !/NaN|Infinity|undefined/.test(result), `${r.id}: ${result}`);
       }
     }
-    const required = requirementsFor(r);
+    const required = requirementsFor(r).filter(group => !group.ids.some(id => byId.get(id).alwaysAvailable));
     for (let mask = 0; mask < 2 ** required.length; mask++) {
       const selected = new Set(required.filter((_,n) => mask & (2 ** n)).map(group => group.ids[0]));
       const result = getRecipeStatus(r,selected,byId);
       assert.equal(result.available + result.missing.length, result.total);
       assert.equal(result.key === 'ready', required.every(group => group.ids.some(id => selected.has(id))));
     }
+  }
+});
+
+test('near requires at least one matching ingredient; water never counts as missing', () => {
+  for (const id of ['salt','gin','cola']) {
+    for (const r of COCKTAILS) {
+      const result = getRecipeStatus(r,new Set([id]),byId);
+      if (result.key === 'near') assert(result.available > 0, `${r.id} with only ${id}`);
+    }
+  }
+  assert.equal(status('black-russian',['salt']).key, 'missing');
+  assert.equal(status('black-russian',['vodka']).key, 'near');
+  assert.equal(status('mint-julep',['bourbon','mint','sugar']).key, 'ready');
+  assert.equal(ingredientAvailable(ingredient('mint-julep','water'),new Set(['bourbon']),byId), true);
+});
+
+test('fresh citrus provides its juice, but juice does not replace the fruit', () => {
+  assert.equal(status('margarita',['tequila','triple-sec','lime-fruit']).key, 'ready');
+  assert.equal(status('white-lady',['gin','triple-sec','lemon-fruit']).key, 'ready');
+  assert.equal(status('screwdriver',['vodka','orange-fruit']).key, 'ready');
+  assert.equal(status('caipirinha',['cachaca','sugar','lime-juice']).key, 'near');
+});
+
+test('volume targets are measurable, stay close to the target and report their portions', () => {
+  for (const r of COCKTAILS) {
+    for (const { value } of quantityOptions(r).filter(option => option.value.startsWith('volume:'))) {
+      const { total, portions } = volumeSummary(r,value);
+      assert(Math.abs(total - Number(value.split(':')[1])) <= MEASURE_STEP, `${r.id} ${value}: ${total}`);
+      assert.equal(total % MEASURE_STEP, 0, r.id);
+      assert(portions > 0);
+    }
+  }
+  assert.equal(amount('dry-martini','gin','volume:240'), '20,5 cl');
+  assert.equal(volumeSummary(recipe('negroni'),'portions:2'), null);
+  assert.equal(amount('dry-martini','gin','portions:1'), '6 cl', 'portions are never rounded');
+  assert.equal(ingredient('remember-the-maine','absinthe').component, 'rinse');
+  assert.equal(fluidVolume(recipe('remember-the-maine')), 97.5);
+});
+
+test('sparkling ingredients are never shaken or stirred hard', () => {
+  const sparkling = new Set(['soda-water','prosecco','champagne','sparkling-wine','cola','ginger-ale','ginger-beer','tonic-water','grapefruit-soda','lemonade']);
+  for (const r of COCKTAILS.filter(r => r.ingredients.some(item => sparkling.has(item.id)))) {
+    const text = r.steps.join(' ');
+    assert.doesNotMatch(text, /gründlich/, r.id);
+    assert.doesNotMatch(text, /(?:Die|Alle) Zutaten (?:kräftig )?mit Eis (?:kräftig )?shaken/, r.id);
+  }
+});
+
+test('IBA serving details match the checked source pages', () => {
+  for (const [id, glass] of [['americano','Tumbler'],['bloody-mary','Tumbler'],['boulevardier','Cocktailglas'],['chartreuse-swizzle','Highball'],['grand-margarita','Tumbler'],['ve-n-to','Tumbler']]) assert.equal(recipe(id).glass, glass, id);
+  for (const id of ['casino','grand-margarita','jungle-bird','tommy-s-margarita','ve-n-to','whiskey-sour']) assert.match(recipe(id).steps.join(' '), /mit Eis (?:gefüllten|füllen)/, id);
+  for (const id of ['south-side','spicy-fifty','porn-star-martini']) assert.match(recipe(id).steps.at(-1), /^Doppelt/, id);
+  for (const id of ['americano','gin-fizz','spritz']) assert.equal(amount(id,'soda-water','portions:1'), '1 Schuss', id);
+  assert.match(recipe('grand-margarita').garnish, /Salzrand/);
+  assert.equal(amount('spicy-fifty','chili','portions:1'), '2 Scheiben');
+  assert.equal(amount('iba-tiki','ginger','portions:1'), '1 Scheibe');
+  assert.equal(amount('sherry-cobbler','orange-fruit','portions:1'), '0,5 Scheibe');
+});
+
+test('descriptions name the spirit in the recipe and import fragments are gone', () => {
+  assert.match(recipe('cuba-libre').description, /^Weißer Rum/);
+  assert.match(recipe('john-collins').description, /Gin/);
+  assert.match(recipe('manhattan').description, /Rye/);
+  assert.doesNotMatch(recipe('lemon-drop-martini').description, /Zuckerrand/);
+  for (const r of COCKTAILS) {
+    assert.doesNotMatch(r.garnish, /^a /, r.id);
+    for (const item of r.ingredients) assert.doesNotMatch(item.detail ?? '', /^(?:dash|to|few|thin|top up) |\*/i, `${r.id}: ${item.detail}`);
   }
 });

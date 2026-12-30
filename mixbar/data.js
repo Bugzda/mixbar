@@ -631,7 +631,14 @@ export const INGREDIENTS = [
     "id": "water",
     "name": "Wasser",
     "category": "Mixer",
-    "emoji": "💧"
+    "emoji": "💧",
+    "alwaysAvailable": true
+  },
+  {
+    "id": "lemonade",
+    "name": "Zitronenlimonade",
+    "category": "Mixer",
+    "emoji": "🍋"
   },
   {
     "id": "agave-syrup",
@@ -775,19 +782,28 @@ export const INGREDIENTS = [
     "id": "lime-fruit",
     "name": "Frische Limette",
     "category": "Frisch & Küche",
-    "emoji": "🍋"
+    "emoji": "🍋",
+    "satisfies": [
+      "lime-juice"
+    ]
   },
   {
     "id": "orange-fruit",
     "name": "Frische Orange",
     "category": "Frisch & Küche",
-    "emoji": "🍊"
+    "emoji": "🍊",
+    "satisfies": [
+      "orange-juice"
+    ]
   },
   {
     "id": "lemon-fruit",
     "name": "Frische Zitrone",
     "category": "Frisch & Küche",
-    "emoji": "🍋"
+    "emoji": "🍋",
+    "satisfies": [
+      "lemon-juice"
+    ]
   },
   {
     "id": "ginger",
@@ -945,7 +961,7 @@ export const COCKTAILS = [
     "name": "Americano",
     "description": "Bitterlich-elegant mit Campari und Wermut",
     "type": "Longdrink",
-    "glass": "Highball",
+    "glass": "Tumbler",
     "collection": "IBA",
     "ibaCategory": "Unvergessliche",
     "source": "https://iba-world.com/iba-cocktail/americano/",
@@ -980,13 +996,13 @@ export const COCKTAILS = [
         "component": "top",
         "amount": {
           "value": 1,
-          "unit": "dash"
+          "unit": "splash"
         }
       }
     ],
     "steps": [
-      "Campari und Wermut auf Eis direkt ins Glas geben.",
-      "Mit Soda auffüllen und vorsichtig umrühren."
+      "Campari und Wermut in einen mit Eis gefüllten Tumbler geben.",
+      "Einen Schuss Soda zugeben und behutsam umrühren."
     ],
     "garnish": "Halbe Orangenscheibe und Zitronenzeste"
   },
@@ -1118,7 +1134,7 @@ export const COCKTAILS = [
         "optional": false,
         "component": "main",
         "amount": {
-          "value": 30,
+          "value": 20,
           "unit": "ml"
         }
       },
@@ -1129,7 +1145,7 @@ export const COCKTAILS = [
         "optional": false,
         "component": "main",
         "amount": {
-          "value": 30,
+          "value": 20,
           "unit": "ml"
         }
       },
@@ -1140,7 +1156,7 @@ export const COCKTAILS = [
         "optional": false,
         "component": "main",
         "amount": {
-          "value": 30,
+          "value": 20,
           "unit": "ml"
         }
       }
@@ -1341,8 +1357,9 @@ export const COCKTAILS = [
       }
     ],
     "steps": [
-      "Die Zutaten mit Eis kräftig shaken.",
-      "In das gekühlte Servierglas abseihen."
+      "Honigsirup mit Zitronen- und Orangensaft verrühren, bis er sich gelöst hat.",
+      "Gin und Eis zugeben und kräftig shaken.",
+      "In das gekühlte Cocktailglas abseihen."
     ],
     "garnish": "Optional Zitronen- oder Orangenzeste"
   },
@@ -1491,7 +1508,7 @@ export const COCKTAILS = [
     "name": "Bloody Mary",
     "description": "Herzhaft mit Vodka und Tomatensaft",
     "type": "Longdrink",
-    "glass": "Highball",
+    "glass": "Tumbler",
     "collection": "IBA",
     "ibaCategory": "Zeitgenössische Klassiker",
     "source": "https://iba-world.com/iba-cocktail/bloody-mary/",
@@ -1542,7 +1559,7 @@ export const COCKTAILS = [
       },
       {
         "id": "seasoning",
-        "label": "Tabasco, Salz & Pfeffer",
+        "label": "Tabasco, Selleriesalz & Pfeffer",
         "detail": "Tabasco, Celery Salt, Pepper",
         "amountText": "nach Geschmack",
         "optional": true,
@@ -1550,7 +1567,8 @@ export const COCKTAILS = [
       }
     ],
     "steps": [
-      "Die Zutaten mit Eis gründlich kalt rühren."
+      "Alle Zutaten im Rührglas mit Eis behutsam verrühren.",
+      "In einen Tumbler abseihen. Mit Eis serviert passt ein Highballglas."
     ],
     "garnish": "Sellerie, Zitronenscheibe (Optional)"
   },
@@ -1571,7 +1589,7 @@ export const COCKTAILS = [
         "optional": false,
         "component": "main",
         "amount": {
-          "value": 40,
+          "value": 50,
           "unit": "ml"
         }
       },
@@ -1587,31 +1605,20 @@ export const COCKTAILS = [
         }
       },
       {
-        "id": "lemon-juice",
-        "label": "Zitronensaft",
-        "detail": "Zitronensaft",
+        "id": "lemonade",
+        "label": "Zitronenlimonade",
+        "detail": "Zitronenlimonade",
         "optional": false,
-        "component": "main",
+        "component": "top",
         "amount": {
-          "value": 10,
-          "unit": "ml"
-        }
-      },
-      {
-        "id": "soda-water",
-        "label": "Soda",
-        "detail": "Soda",
-        "optional": false,
-        "component": "main",
-        "amount": {
-          "value": 50,
+          "value": 100,
           "unit": "ml"
         }
       }
     ],
     "steps": [
-      "Vodka, Blue Curaçao und Zitronensaft mit Eis shaken.",
-      "Auf Eis abseihen und mit Soda auffüllen."
+      "Vodka und Blue Curaçao mit Eis shaken.",
+      "In ein mit Eis gefülltes Highballglas abseihen und mit der Limonade aufgießen."
     ],
     "garnish": "Zitronenscheibe"
   },
@@ -1620,7 +1627,7 @@ export const COCKTAILS = [
     "name": "Boulevardier",
     "description": "Die whiskeybetonte Schwester des Negroni",
     "type": "Shortdrink",
-    "glass": "Tumbler",
+    "glass": "Cocktailglas",
     "collection": "IBA",
     "ibaCategory": "Unvergessliche",
     "source": "https://iba-world.com/iba-cocktail/boulevardier/",
@@ -2122,7 +2129,7 @@ export const COCKTAILS = [
     ],
     "steps": [
       "Die Zutaten mit Eis kräftig shaken.",
-      "In das gekühlte Servierglas abseihen."
+      "In einen gekühlten, mit Eis gefüllten Tumbler abseihen."
     ],
     "garnish": "Zitronenzeste und Maraschinokirsche"
   },
@@ -2180,7 +2187,7 @@ export const COCKTAILS = [
       {
         "id": "sugar",
         "label": "Zucker",
-        "detail": "sugar cube",
+        "detail": "Zuckerwürfel",
         "optional": false,
         "component": "main",
         "amount": {
@@ -2199,8 +2206,8 @@ export const COCKTAILS = [
     "id": "chartreuse-swizzle",
     "name": "Chartreuse Swizzle",
     "description": "Offizieller IBA-Drink: Grüne Chartreuse, Ananassaft und Limettensaft.",
-    "type": "Shortdrink",
-    "glass": "Cocktailglas",
+    "type": "Longdrink",
+    "glass": "Highball",
     "collection": "IBA",
     "ibaCategory": "New Era",
     "source": "https://iba-world.com/iba-cocktail/chartreuse-swizzle/",
@@ -2251,9 +2258,10 @@ export const COCKTAILS = [
       }
     ],
     "steps": [
-      "Direkt im Servierglas auf Eis aufbauen."
+      "Alle Zutaten in ein hohes Glas geben und Pebble Ice zugeben.",
+      "Mit einem Swizzle Stick oder Barlöffel kräftig quirlen und mit weiterem Pebble Ice auffüllen."
     ],
-    "garnish": "Frisch geriebene Muskatnuss"
+    "garnish": "Minzblätter und frisch geriebene Muskatnuss"
   },
   {
     "id": "clover-club",
@@ -2370,7 +2378,7 @@ export const COCKTAILS = [
       {
         "id": "absinthe",
         "label": "Absinth",
-        "detail": "dash Absinthe",
+        "detail": "Absinthe",
         "optional": false,
         "component": "main",
         "amount": {
@@ -2449,7 +2457,7 @@ export const COCKTAILS = [
   {
     "id": "cuba-libre",
     "name": "Cuba Libre",
-    "description": "Dunkler Rum mit Cola und Limette",
+    "description": "Weißer Rum mit Cola und Limette",
     "type": "Longdrink",
     "glass": "Highball",
     "collection": "IBA",
@@ -2549,7 +2557,7 @@ export const COCKTAILS = [
   {
     "id": "dark-n-stormy",
     "name": "Dark ‘N’ Stormy",
-    "description": "Dunkler Rum mit Ginger Beer und Limette",
+    "description": "Dunkler Rum auf Ginger Beer",
     "type": "Longdrink",
     "glass": "Highball",
     "collection": "IBA",
@@ -2652,7 +2660,8 @@ export const COCKTAILS = [
       }
     ],
     "steps": [
-      "Mit Crushed Ice kurz und kräftig mixen."
+      "Alle Zutaten mit Crushed Ice wenige Sekunden mixen.",
+      "In den Becher gießen und mit weiterem Crushed Ice auffüllen."
     ],
     "garnish": "Halbe Passionsfrucht"
   },
@@ -2849,7 +2858,8 @@ export const COCKTAILS = [
       }
     ],
     "steps": [
-      "Die Zutaten mit Eis gründlich kalt rühren."
+      "Fernet in einen großen, mit Eis gefüllten Tumbler geben.",
+      "Mit Cola auffüllen und behutsam umrühren."
     ],
     "garnish": "Keine Garnitur"
   },
@@ -2950,7 +2960,8 @@ export const COCKTAILS = [
       }
     ],
     "steps": [
-      "Die Zutaten mit Eis gründlich kalt rühren."
+      "Cognac und Amaretto direkt in einen mit Eis gefüllten Tumbler geben.",
+      "Behutsam umrühren."
     ],
     "garnish": "Keine Garnitur"
   },
@@ -3283,14 +3294,14 @@ export const COCKTAILS = [
         "component": "top",
         "amount": {
           "value": 1,
-          "unit": "dash"
+          "unit": "splash"
         }
       }
     ],
     "steps": [
       "Gin, Zitronensaft und Zuckersirup mit Eis shaken; Soda bleibt zunächst separat.",
       "In ein hohes, schmales Glas ohne Eis abseihen.",
-      "Einen Spritzer Soda zugeben und ohne Eis servieren."
+      "Einen Schuss Soda zugeben und ohne Eis servieren."
     ],
     "garnish": "Zitronenscheibe, optional Zitronenzeste",
     "sourceCheckedAt": "2026-09-08"
@@ -3300,7 +3311,7 @@ export const COCKTAILS = [
     "name": "Grand Margarita",
     "description": "Offizieller IBA-Drink: Tequila, Grand Marnier und Limettensaft.",
     "type": "Shortdrink",
-    "glass": "Cocktailglas",
+    "glass": "Tumbler",
     "collection": "IBA",
     "ibaCategory": "New Era",
     "source": "https://iba-world.com/iba-cocktail/grand-margarita/",
@@ -3340,10 +3351,11 @@ export const COCKTAILS = [
       }
     ],
     "steps": [
-      "Die Zutaten mit Eis kräftig shaken.",
-      "In das Servierglas abseihen."
+      "Einen Tumbler mit Salzrand versehen und mit Eis füllen.",
+      "Alle Zutaten mit Eis 10 Sekunden kräftig shaken.",
+      "In das vorbereitete Glas abseihen."
     ],
-    "garnish": "Limettenscheibe"
+    "garnish": "Salzrand und Limettenscheibe"
   },
   {
     "id": "grasshopper",
@@ -3552,7 +3564,9 @@ export const COCKTAILS = [
       }
     ],
     "steps": [
-      "Die Zutaten mit Eis gründlich kalt rühren."
+      "Cognac in ein mit Eis gefülltes Highballglas geben.",
+      "Ginger Ale aufgießen und behutsam umrühren.",
+      "Nach Wunsch Angostura Bitters zugeben."
     ],
     "garnish": "Lange spiralförmige Zitronenschale"
   },
@@ -3740,10 +3754,13 @@ export const COCKTAILS = [
       {
         "id": "ginger",
         "label": "Frischer Ingwer",
-        "detail": "Gengibre Slice",
-        "amountText": "nach Bedarf",
+        "detail": "Dünne Scheibe",
         "optional": false,
-        "component": "main"
+        "component": "main",
+        "amount": {
+          "value": 1,
+          "unit": "slice"
+        }
       }
     ],
     "steps": [
@@ -3908,7 +3925,7 @@ export const COCKTAILS = [
   {
     "id": "john-collins",
     "name": "John Collins",
-    "description": "Erfrischend mit Bourbon, Zitrone und Soda",
+    "description": "Erfrischend mit Gin, Zitrone und Soda",
     "type": "Longdrink",
     "glass": "Highball",
     "collection": "IBA",
@@ -3961,7 +3978,8 @@ export const COCKTAILS = [
       }
     ],
     "steps": [
-      "Die Zutaten mit Eis gründlich kalt rühren."
+      "Gin, Zitronensaft und Zuckersirup in ein mit Eis gefülltes Highballglas geben.",
+      "Soda aufgießen und behutsam umrühren."
     ],
     "garnish": "Zitronenscheibe und Maraschinokirsche"
   },
@@ -4033,7 +4051,7 @@ export const COCKTAILS = [
     ],
     "steps": [
       "Die Zutaten mit Eis kräftig shaken.",
-      "In das Servierglas abseihen."
+      "In einen gekühlten, mit Eis gefüllten Tumbler abseihen."
     ],
     "garnish": "Ananasscheibe"
   },
@@ -4232,7 +4250,7 @@ export const COCKTAILS = [
   {
     "id": "lemon-drop-martini",
     "name": "Lemon Drop Martini",
-    "description": "Süß-saurer Vodka-Klassiker mit Zuckerrand",
+    "description": "Süß-saurer Vodka-Klassiker mit Triple Sec und Zitrone",
     "type": "Shortdrink",
     "glass": "Cocktailglas",
     "collection": "IBA",
@@ -4376,7 +4394,8 @@ export const COCKTAILS = [
       }
     ],
     "steps": [
-      "Die Zutaten mit Eis gründlich kalt rühren."
+      "Alle Zutaten außer Cola in ein mit Eis gefülltes Highballglas geben.",
+      "Mit Cola auffüllen und behutsam umrühren."
     ],
     "garnish": "Zitronenscheibe (Optional)"
   },
@@ -4404,7 +4423,7 @@ export const COCKTAILS = [
       {
         "id": "martinique-molasses-rum",
         "label": "Martinique-Rum aus Melasse",
-        "detail": "Martinique Molasses Rhum*",
+        "detail": "Martinique Molasses Rhum",
         "optional": false,
         "component": "main",
         "amount": {
@@ -4467,7 +4486,7 @@ export const COCKTAILS = [
   {
     "id": "manhattan",
     "name": "Manhattan",
-    "description": "Elegant: Bourbon mit süßem Wermut",
+    "description": "Elegant: Rye Whiskey mit süßem Wermut",
     "type": "Shortdrink",
     "glass": "Cocktailglas",
     "collection": "IBA",
@@ -4499,7 +4518,7 @@ export const COCKTAILS = [
       {
         "id": "angostura",
         "label": "Angostura Bitters",
-        "detail": "dash Angostura Bitters",
+        "detail": "Angostura Bitters",
         "optional": false,
         "component": "main",
         "amount": {
@@ -4836,7 +4855,7 @@ export const COCKTAILS = [
         "optional": false,
         "component": "main",
         "amount": {
-          "value": 40,
+          "value": 80,
           "unit": "ml"
         }
       },
@@ -4847,7 +4866,7 @@ export const COCKTAILS = [
         "optional": false,
         "component": "main",
         "amount": {
-          "value": 20,
+          "value": 15,
           "unit": "ml"
         }
       }
@@ -5028,7 +5047,7 @@ export const COCKTAILS = [
       {
         "id": "pineapple-fruit",
         "label": "Frische Ananas",
-        "detail": "to 4 pcs Pineapple Chunks",
+        "detail": "Ananasstücke",
         "optional": false,
         "component": "main",
         "amount": {
@@ -5039,7 +5058,8 @@ export const COCKTAILS = [
       }
     ],
     "steps": [
-      "Mit Crushed Ice kurz und kräftig mixen."
+      "Alle Zutaten mit einer halben Tasse Crushed Ice mixen.",
+      "In ein großes Cocktailglas gießen."
     ],
     "garnish": "Minzzweig und Ananasscheibe"
   },
@@ -5332,7 +5352,8 @@ export const COCKTAILS = [
       }
     ],
     "steps": [
-      "Die Zutaten mit Eis gründlich kalt rühren."
+      "Gin, Campari und Wermut direkt in einen gekühlten, mit Eis gefüllten Tumbler geben.",
+      "Behutsam umrühren."
     ],
     "garnish": "Halbe Orangenscheibe"
   },
@@ -5534,7 +5555,7 @@ export const COCKTAILS = [
       {
         "id": "angostura",
         "label": "Angostura Bitters",
-        "detail": "Few Dashes Angostura Bitters",
+        "detail": "Angostura Bitters",
         "amountText": "einige Spritzer",
         "optional": false,
         "component": "main"
@@ -5542,7 +5563,7 @@ export const COCKTAILS = [
       {
         "id": "water",
         "label": "Wasser",
-        "detail": "Few Dashes Plain Water",
+        "detail": "Wasser",
         "amountText": "einige Tropfen",
         "optional": false,
         "component": "main"
@@ -5846,7 +5867,8 @@ export const COCKTAILS = [
       }
     ],
     "steps": [
-      "Mit Crushed Ice kurz und kräftig mixen."
+      "Alle Zutaten mit Eis im Mixer pürieren.",
+      "In ein großes Glas gießen und mit Trinkhalm servieren."
     ],
     "garnish": "Ananasscheibe und Cocktailkirsche"
   },
@@ -6172,7 +6194,7 @@ export const COCKTAILS = [
     ],
     "steps": [
       "Vodka, Likör, Püree und Vanillezucker mit Eis shaken.",
-      "Ins gekühlte Glas abseihen und den Champagner separat servieren."
+      "Doppelt in das gekühlte Glas abseihen und den Champagner separat servieren."
     ],
     "garnish": "Halbe Passionsfrucht mit etwas Zucker",
     "sourceCheckedAt": "2026-09-08"
@@ -6283,7 +6305,8 @@ export const COCKTAILS = [
       }
     ],
     "steps": [
-      "Die Zutaten mit Eis gründlich kalt rühren."
+      "Alle Zutaten in einen Tumbler geben.",
+      "Eis zugeben und kurz umrühren."
     ],
     "garnish": "Orangenzeste"
   },
@@ -6448,7 +6471,7 @@ export const COCKTAILS = [
         "label": "Absinth",
         "detail": "Absinthe",
         "optional": false,
-        "component": "main",
+        "component": "rinse",
         "amount": {
           "value": 7.5,
           "unit": "ml"
@@ -6648,7 +6671,8 @@ export const COCKTAILS = [
       }
     ],
     "steps": [
-      "Die Zutaten mit Eis gründlich kalt rühren."
+      "Scotch und Drambuie direkt in einen mit Eis gefüllten Tumbler geben.",
+      "Behutsam umrühren."
     ],
     "garnish": "Zitronenzeste"
   },
@@ -7284,7 +7308,7 @@ export const COCKTAILS = [
     ],
     "steps": [
       "Die Zutaten mit Eis kräftig shaken.",
-      "In das gekühlte Servierglas abseihen."
+      "Doppelt in das gekühlte Cocktailglas abseihen."
     ],
     "garnish": "Minzzweig"
   },
@@ -7345,15 +7369,18 @@ export const COCKTAILS = [
       {
         "id": "chili",
         "label": "Chili",
-        "detail": "thin Slices Red Chili Pepper",
-        "amountText": "nach Geschmack",
+        "detail": "Rote Chili, dünne Scheiben",
         "optional": false,
-        "component": "main"
+        "component": "main",
+        "amount": {
+          "value": 2,
+          "unit": "slice"
+        }
       }
     ],
     "steps": [
       "Die Zutaten mit Eis kräftig shaken.",
-      "In das gekühlte Servierglas abseihen."
+      "Doppelt in das gekühlte Cocktailglas abseihen."
     ],
     "garnish": "Rote Chilischote"
   },
@@ -7397,12 +7424,13 @@ export const COCKTAILS = [
         "component": "top",
         "amount": {
           "value": 1,
-          "unit": "dash"
+          "unit": "splash"
         }
       }
     ],
     "steps": [
-      "Die Zutaten mit Eis gründlich kalt rühren."
+      "Ein Weinglas mit Eis füllen.",
+      "Prosecco und Aperol zugeben, einen Schuss Soda aufgießen und behutsam umrühren."
     ],
     "garnish": "Orangenscheibe"
   },
@@ -7505,7 +7533,7 @@ export const COCKTAILS = [
       {
         "id": "ginger-beer",
         "label": "Ginger Beer",
-        "detail": "Top up Ginger beer",
+        "detail": "Ginger Beer",
         "amountText": "auffüllen",
         "optional": false,
         "component": "top"
@@ -7843,9 +7871,9 @@ export const COCKTAILS = [
     ],
     "steps": [
       "Die Zutaten mit Eis kräftig shaken.",
-      "In das gekühlte Servierglas abseihen."
+      "In einen gekühlten, mit Eis gefüllten Tumbler abseihen."
     ],
-    "garnish": "a Limettenscheibe"
+    "garnish": "Limettenscheibe"
   },
   {
     "id": "trinidad-sour",
@@ -8180,7 +8208,7 @@ export const COCKTAILS = [
     "name": "Ve.N.To",
     "description": "Offizieller IBA-Drink: Grappa, Zitronensaft und Honigsirup.",
     "type": "Shortdrink",
-    "glass": "Cocktailglas",
+    "glass": "Tumbler",
     "collection": "IBA",
     "ibaCategory": "New Era",
     "source": "https://iba-world.com/iba-cocktail/ve-n-to/",
@@ -8210,7 +8238,7 @@ export const COCKTAILS = [
       {
         "id": "honey-syrup",
         "label": "Honigsirup",
-        "detail": "Honey mix (replace water with chamomile)*",
+        "detail": "Nach Wunsch mit Kamillentee statt Wasser angesetzt",
         "optional": false,
         "component": "main",
         "amount": {
@@ -8240,7 +8268,7 @@ export const COCKTAILS = [
     ],
     "steps": [
       "Die Zutaten mit Eis kräftig shaken.",
-      "In das gekühlte Servierglas abseihen."
+      "In einen kleinen, gekühlten und mit Eis gefüllten Tumbler abseihen."
     ],
     "garnish": "Zitronenzeste und weiße Trauben"
   },
@@ -8469,8 +8497,8 @@ export const COCKTAILS = [
       }
     ],
     "steps": [
-      "Die Zutaten mit Eis kräftig shaken.",
-      "In das Servierglas abseihen."
+      "Die Zutaten mit Eis kräftig shaken, mit Eiweiß etwas länger.",
+      "In einen mit Eis gefüllten Tumbler abseihen."
     ],
     "garnish": "Halbe Orangenscheibe und Maraschinokirsche, optional Orangenzeste"
   },
@@ -8703,7 +8731,7 @@ export const COCKTAILS = [
       {
         "id": "dons-mix",
         "label": "Donn’s Mix",
-        "detail": "Donn’s Mix*",
+        "detail": "2 Teile frischer Grapefruitsaft, 1 Teil Zimtsirup",
         "optional": false,
         "component": "main",
         "amount": {
@@ -8725,7 +8753,7 @@ export const COCKTAILS = [
       {
         "id": "angostura",
         "label": "Angostura Bitters",
-        "detail": "dash Angostura bitters",
+        "detail": "Angostura Bitters",
         "optional": false,
         "component": "main",
         "amount": {

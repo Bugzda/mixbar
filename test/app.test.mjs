@@ -108,6 +108,9 @@ test('every available recipe quantity renders without invalid data or missing va
       assert(html.includes('id="quantityNote"'));
     }
   }
+  app.run('state.activeQuantity = "volume:240"; renderDialog("dry-martini");');
+  assert.match(app.elements.get('dialogContent').innerHTML, /dem 3,4-Fachen einer Portion.*zusammen 24 cl/);
+  assert.doesNotMatch(app.elements.get('ingredientGroups').innerHTML, /data-id="water"/);
   app.run('renderDialog("penicillin");');
   assert.match(app.elements.get('dialogContent').innerHTML, /Blended Scotch Whisky/);
   assert.match(app.elements.get('dialogContent').innerHTML, /Rauchiger Islay Scotch/);

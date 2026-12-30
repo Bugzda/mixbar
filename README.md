@@ -50,7 +50,9 @@ sind nur `index.html` und der Ordner `mixbar/` erforderlich.
    übernehmen. Kohlensäurehaltige Zutaten beim Shaken ausdrücklich ausnehmen.
 3. `sourceCheckedAt` nur nach Prüfung der betreffenden Originalseite setzen.
    Die Katalogbasis stammt vom 10. Juli 2026; die Korrekturen vom 8. September
-   sind keine neue Prüfung des gesamten IBA-Verzeichnisses.
+   sind keine neue Prüfung des gesamten IBA-Verzeichnisses. Am 30. Dezember 2026
+   wurden Mengen, Zubereitung, Glas und Garnitur aller 102 IBA-Rezepte mit den
+   Originalseiten verglichen (`provenance.ibaComparedAt`).
 4. Bei einer Fehlerkorrektur einen fachlichen Regressionstest ergänzen,
    `npm run build` und `npm run check` ausführen. JSON, generiertes Modul und
    Tests gemeinsam versionieren.
@@ -75,14 +77,21 @@ automatisch zusammenfallen.
 - Flüssigmengen in cl werden nur angeboten, wenn alle Zutaten im Getränk
   eindeutig und ohne optionale Mengen in ml angegeben sind. Die Summe enthält
   gemessene Toppings und Floats, aber weder Eis/Schmelzwasser noch Ausspülen und
-  Beilagen. Es handelt sich nicht um das fertige Glasvolumen.
+  Beilagen. Es handelt sich nicht um das fertige Glasvolumen. cl-Zielmengen
+  werden je Zutat auf 2,5 ml gerundet; der Dialog nennt die tatsächliche Summe
+  und das Vielfache einer Portion. Portionen werden nie gerundet.
+- `splash` („Schuss“) ist ein kleiner Aufguss, `dash` („Spritzer“) die wenigen
+  Tropfen aus einer Bitters-Flasche. Beide nicht verwechseln.
+- „Fast möglich“ bedeutet: höchstens zwei Pflichtzutaten fehlen und mindestens
+  eine ist vorhanden. `alwaysAvailable: true` (Wasser) zählt nie als Zutat.
 - `alternatives: [id, …]` erlaubt Ersatz ausschließlich bei der jeweiligen
   Rezeptzutat. Alle Varianten einer solchen Anforderung zählen gemeinsam als
   eine Pflichtzutat. `optional: true` beeinflusst die Verfügbarkeit nicht.
 - `satisfies: [id, …]` am Bestandsartikel erlaubt eine ausdrücklich hinterlegte
   Spezialisierung in eine Richtung: Islay Scotch erfüllt allgemeinen Scotch;
   allgemeiner Scotch erfüllt keinen Islay oder Blended Scotch. Die Beziehung
-  ist direkt, nicht transitiv. Zwei im Rezept benötigte Varianten bleiben zwei
+  ist direkt, nicht transitiv. Frische Limette, Zitrone und Orange erfüllen
+  ihren Saft, der Saft aber nicht die Frucht. Zwei im Rezept benötigte Varianten bleiben zwei
   Anforderungen. Rezeptspezifische Details erscheinen zusätzlich im Dialog.
 
 Vorhandene Zutaten- und Favoritenlisten bleiben erhalten. Unbekannte oder

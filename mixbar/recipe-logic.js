@@ -1,10 +1,12 @@
 export const SERVINGS = [1, 2, 4, 6];
 export const FLUID_VOLUMES = [120, 160, 200, 240];
+export const MEASURE_STEP = 2.5;
 export const UNITS = {
   ml: ['ml', 'ml'],
   tsp: ['TL', 'TL'],
   barspoon: ['Barlöffel', 'Barlöffel'],
   dash: ['Spritzer', 'Spritzer'],
+  splash: ['Schuss', 'Schuss'],
   drop: ['Tropfen', 'Tropfen'],
   sprig: ['Zweig', 'Zweige'],
   leaf: ['Blatt', 'Blätter'],
@@ -28,8 +30,11 @@ export function requirementsFor(recipe) {
   return [...groups.values()];
 }
 
+// Tap water and similar basics are never a reason why a drink cannot be made.
+const isAlwaysAvailable = (ids, ingredientById) => ids.some(id => ingredientById.get(id)?.alwaysAvailable);
+
 export function hasRequirement(requirement, selected, ingredientById) {
-  return requirement.ids.some(id => selected.has(id) || [...selected].some(selectedId =>
+  return isAlwaysAvailable(requirement.ids, ingredientById) || requirement.ids.some(id => selected.has(id) || [...selected].some(selectedId =>
     ingredientById.get(selectedId)?.satisfies?.includes(id)));
 }
 
@@ -38,10 +43,12 @@ export function ingredientAvailable(item, selected, ingredientById) {
 }
 
 export function getRecipeStatus(recipe, selected, ingredientById) {
-  const required = requirementsFor(recipe);
+  const required = requirementsFor(recipe).filter(group => !isAlwaysAvailable(group.ids, ingredientById));
   const missing = required.filter(group => !hasRequirement(group, selected, ingredientById));
-  const key = selected.size === 0 ? 'unknown' : missing.length === 0 ? 'ready' : missing.length <= 2 ? 'near' : 'missing';
-  return { key, missing, available: required.length - missing.length, total: required.length };
+  const available = required.length - missing.length;
+  // "Near" needs a real starting point: at least one required ingredient on hand.
+  const key = selected.size === 0 ? 'unknown' : missing.length === 0 ? 'ready' : available > 0 && missing.length <= 2 ? 'near' : 'missing';
+  return { key, missing, available, total: required.length };
 }
 
 // Only offer an exact fluid sum when every consumed ingredient has a measured
@@ -69,15 +76,32 @@ export function quantityFactor(recipe, quantity) {
   return mode === 'volume' ? Number(value) / fluidVolume(recipe) : Number(value);
 }
 
+// Volume targets produce arbitrary fractions. Round them to what a jigger can
+// measure; portions stay exact multiples of the original recipe.
+function scaledValue(recipe, amount, quantity) {
+  const scaled = amount.value * quantityFactor(recipe, quantity);
+  if (amount.unit !== 'ml' || !String(quantity).startsWith('volume:')) return scaled;
+  return Math.max(MEASURE_STEP, Math.round(scaled / MEASURE_STEP) * MEASURE_STEP);
+}
+
+// Actual result of a volume target after rounding, and how many original
+// portions it corresponds to. Null for portion-based quantities.
+export function volumeSummary(recipe, quantity) {
+  if (!String(quantity).startsWith('volume:') || fluidVolume(recipe) === null) return null;
+  const total = recipe.ingredients
+    .filter(item => !['rinse', 'side'].includes(item.component))
+    .reduce((sum, item) => sum + scaledValue(recipe, item.amount, quantity), 0);
+  return { total, portions: quantityFactor(recipe, quantity) };
+}
+
 export function scaledAmount(recipe, item, quantity) {
   if (!item.amount) return item.amountText;
-  const factor = quantityFactor(recipe, quantity);
-  const { value, max, unit } = item.amount;
-  const scaled = value * factor;
-  const end = max == null ? null : max * factor;
+  const { max, unit } = item.amount;
+  const scaled = scaledValue(recipe, item.amount, quantity);
+  const end = max == null ? null : max * quantityFactor(recipe, quantity);
   if (unit === 'ml' && end === null) {
     return scaled < 10 ? `${numberFormat.format(scaled)} ml` : `${numberFormat.format(scaled / 10)} cl`;
   }
-  const label = UNITS[unit][scaled === 1 && end === null ? 0 : 1];
+  const label = UNITS[unit][scaled <= 1 && end === null ? 0 : 1];
   return `${numberFormat.format(scaled)}${end === null ? '' : `–${numberFormat.format(end)}`} ${label}`;
 }
